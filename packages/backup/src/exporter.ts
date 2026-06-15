@@ -33,11 +33,7 @@ export interface ExportResult {
 const SCHEMA_VERSION = 1;
 
 export class BackupExporter {
-  private readonly excludePatterns: RegExp[];
-
-  constructor(excludePatterns: string[] = []) {
-    this.excludePatterns = excludePatterns.map((p) => new RegExp(p));
-  }
+  constructor(_excludePatterns: string[] = []) {}
 
   /** Export data to a backup */
   async export(data: ExportData, options: BackupOptions): Promise<ExportResult> {

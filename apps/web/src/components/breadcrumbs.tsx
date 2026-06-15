@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Route } from "next";
 import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {
@@ -41,7 +42,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               </span>
             ) : (
               <Link
-                href={item.href}
+                href={item.href as Route<string>}
                 className="text-gray-500 hover:text-nexus-600 transition-colors"
               >
                 {item.label}

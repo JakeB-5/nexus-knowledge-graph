@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
-const NAV_LINKS = [
+const NAV_LINKS: Array<{ href: Route<string>; label: string; icon: React.ReactNode }> = [
   {
     href: "/knowledge",
     label: "Home",
@@ -79,7 +80,7 @@ export default function KnowledgeLayout({ children }: { children: React.ReactNod
 
             <div className="flex items-center gap-2">
               <Link
-                href="/knowledge/new"
+                href={"/knowledge/new" as Route<string>}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
                   bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
               >

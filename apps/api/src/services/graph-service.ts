@@ -1,8 +1,7 @@
 import { NexusError, ErrorCode } from "@nexus/shared";
-import { db as getDb, nodes, edges } from "@nexus/db";
+import { db as getDb, nodes, edges, inArray } from "@nexus/db";
 import { Graph, bfs, pageRank, communityDetection } from "@nexus/graph";
 import type { GraphTraversalOptions } from "@nexus/shared";
-import { inArray } from "drizzle-orm";
 import { LRUCache } from "../utils/lru-cache.js";
 
 // ── Types (local, since @nexus/graph doesn't re-export them) ──────────────

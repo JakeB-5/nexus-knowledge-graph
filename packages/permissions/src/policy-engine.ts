@@ -1,6 +1,6 @@
 // Attribute-Based Access Control (ABAC) policy engine
 
-import { Permission, PolicyCondition, PolicyRule, ResourceType, AuditEntry, PermissionContext } from "./types.js";
+import { Permission, PolicyCondition, PolicyRule, AuditEntry, PermissionContext } from "./types.js";
 
 export interface PolicyEngineOptions {
   defaultEffect?: "allow" | "deny";
@@ -200,7 +200,9 @@ export class PolicyEngine {
       case "custom":
         return this.evaluateCustomCondition.bind(this);
       default: {
+        // Exhaustiveness check: `type` is narrowed to `never` here
         const _exhaustive: never = type;
+        void _exhaustive;
         return () => false;
       }
     }

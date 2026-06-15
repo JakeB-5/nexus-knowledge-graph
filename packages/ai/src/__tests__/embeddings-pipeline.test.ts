@@ -85,10 +85,13 @@ describe('EmbeddingsPipeline', () => {
     it('throws when node fails to embed', async () => {
       // Force error by giving empty text that maps to an empty batch error
       // We'll test the error propagation path by using a broken provider
-      const brokenProvider = new MockAIProvider();
-      // Override embed to throw
-      brokenProvider.doEmbed = async () => { throw new Error('API down'); };
-      const brokenPipeline = new EmbeddingsPipeline(brokenProvider as MockAIProvider);
+      // Subclass overrides the protected doEmbed to force the error path
+      class BrokenProvider extends MockAIProvider {
+        protected override async doEmbed(): Promise<never> {
+          throw new Error('API down');
+        }
+      }
+      const brokenPipeline = new EmbeddingsPipeline(new BrokenProvider());
       await expect(brokenPipeline.embedOne({ id: 'x', text: 'text' })).rejects.toThrow();
     });
   });

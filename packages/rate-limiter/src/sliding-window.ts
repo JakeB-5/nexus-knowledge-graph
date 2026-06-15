@@ -134,14 +134,12 @@ export class FixedWindowCounter {
 export class SlidingWindowCounter {
   private windowMs: number;
   private maxRequests: number;
-  private precision: number;
   private windows: Map<string, { current: number; previous: number; windowStart: number }> =
     new Map();
 
   constructor(config: SlidingWindowConfig) {
     this.windowMs = config.windowMs;
     this.maxRequests = config.maxRequests;
-    this.precision = config.precision ?? 1;
   }
 
   consume(key: string): RateLimitResult {

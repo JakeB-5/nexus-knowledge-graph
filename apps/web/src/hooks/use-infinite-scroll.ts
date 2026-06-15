@@ -75,7 +75,7 @@ export function useInfiniteScroll<T>(
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isLoading) {
+        if (entry?.isIntersecting && !isLoading) {
           loadMore();
         }
       },

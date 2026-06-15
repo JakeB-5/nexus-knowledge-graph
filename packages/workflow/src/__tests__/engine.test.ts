@@ -1,11 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { WorkflowEngine } from '../engine.js';
 import { InMemoryPersistence } from '../persistence.js';
 import { createWorkflow } from '../builder.js';
 import {
   WorkflowStatus,
   WorkflowError,
-  WorkflowErrorCode,
   StepType,
 } from '../types.js';
 

@@ -26,9 +26,20 @@ export class LWWRegister<T> {
 
   /**
    * Set the register value. Advances the local HLC.
+   *
+   * When an explicit `now` is supplied it is treated as the authoritative
+   * wall time for this write (deterministic ordering for tests / replay),
+   * rather than being clamped to the wall-clock-seeded local clock. Repeated
+   * writes at the same `now` advance the logical component for monotonicity.
    */
   set(value: T, now?: number): HLCTimestamp {
-    this.hlc = tickHLC(this.hlc, now);
+    if (now !== undefined) {
+      const logical =
+        this.hlc.wallTime === now ? this.hlc.logical + 1 : 0;
+      this.hlc = { wallTime: now, logical, nodeId: this.hlc.nodeId };
+    } else {
+      this.hlc = tickHLC(this.hlc);
+    }
     this.state = { value, timestamp: this.hlc };
     return this.hlc;
   }

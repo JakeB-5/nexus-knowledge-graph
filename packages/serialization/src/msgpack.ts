@@ -38,7 +38,6 @@ const FORMAT_MAP32 = 0xdf;
 
 // Extension type IDs
 const EXT_DATE = 0x01;
-const EXT_CUSTOM = 0x02;
 
 interface ExtensionType {
   typeId: number;

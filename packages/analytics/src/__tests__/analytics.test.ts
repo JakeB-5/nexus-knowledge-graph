@@ -7,8 +7,6 @@ import { EventCollector } from "../collectors/event-collector.js";
 import { MetricCollector, Counter, Gauge, Histogram } from "../collectors/metric-collector.js";
 import type { GraphNode, GraphEdge } from "@nexus/graph";
 import type { NodeMetadata } from "../content-analytics.js";
-import type { UserAction } from "../user-analytics.js";
-import type { SearchEvent, ClickEvent } from "../search-analytics.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -482,7 +480,7 @@ describe("MetricCollector", () => {
   it("MetricCollector metricNames returns all registered names", () => {
     const mc = new MetricCollector({ snapshotIntervalMs: 0 });
     mc.increment("hits");
-    mc.setGauge("memory");
+    mc.setGauge("memory", 512);
     mc.observeHistogram("latency", 100, [50, 100, 200]);
     const names = mc.metricNames();
     expect(names).toContain("hits");

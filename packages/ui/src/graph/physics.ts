@@ -179,7 +179,7 @@ export class PhysicsEngine {
   }
 
   get isSettled(): boolean {
-    return this._energy < this._options.minEnergy;
+    return this._energy <= this._options.minEnergy;
   }
 
   start(): void {
@@ -283,8 +283,8 @@ export class PhysicsEngine {
 
     for (let i = 0; i < bodies.length; i++) {
       for (let j = i + 1; j < bodies.length; j++) {
-        const a = bodies[i];
-        const b = bodies[j];
+        const a = bodies[i]!;
+        const b = bodies[j]!;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const distSq = dx * dx + dy * dy;

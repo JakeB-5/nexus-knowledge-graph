@@ -221,7 +221,7 @@ describe("GraphMetrics – betweenness centrality", () => {
     const { nodes, edges } = chain();
     const gm = new GraphMetrics(nodes, edges);
     const bc = gm.betweennessCentrality();
-    const scores = bc.top(4);
+    bc.top(4);
     // B and C should have higher betweenness than A and D
     const bScore = bc.scores.get("B") ?? 0;
     const aScore = bc.scores.get("A") ?? 0;

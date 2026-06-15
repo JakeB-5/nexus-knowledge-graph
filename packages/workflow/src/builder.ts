@@ -16,7 +16,6 @@ import {
   ScheduleConfig,
   EventTriggerConfig,
   WebhookTriggerConfig,
-  RetryPolicy,
   WorkflowError,
   WorkflowErrorCode,
 } from './types.js';
@@ -38,6 +37,10 @@ export class ConditionBuilder {
   private conditionExpression: ConditionExpression;
   private stepId: string;
   private stepName?: string;
+  // Index in the parent's _steps array where branch steps will be inserted.
+  // The condition step itself must be placed HERE (before branch steps) so
+  // that firstStepId and the linear chain resolve correctly.
+  private readonly insertionIndex: number;
 
   constructor(
     parent: WorkflowBuilder,
@@ -49,15 +52,18 @@ export class ConditionBuilder {
     this.conditionExpression = condition;
     this.stepId = stepId;
     this.stepName = name;
+    // Capture current length so we know where branches will be appended.
+    this.insertionIndex = parent.stepsLength();
   }
 
   then(configure: (b: WorkflowBuilder) => WorkflowBuilder): this {
     const subBuilder = new WorkflowBuilder();
     configure(subBuilder);
     const subDef = subBuilder.buildPartial();
-    // Register sub-steps in parent and collect their ids
+    // Register sub-steps in parent's step registry WITHOUT linking them into
+    // the main sequential chain — the engine dispatches them via nextStepIds.
     for (const step of subDef.steps) {
-      this.parentBuilder.addStep(step);
+      this.parentBuilder.registerStep(step);
       this.thenStepIds.push(step.id);
     }
     return this;
@@ -67,8 +73,9 @@ export class ConditionBuilder {
     const subBuilder = new WorkflowBuilder();
     configure(subBuilder);
     const subDef = subBuilder.buildPartial();
+    // Same as then() — register without chain-linking.
     for (const step of subDef.steps) {
-      this.parentBuilder.addStep(step);
+      this.parentBuilder.registerStep(step);
       this.elseStepIds.push(step.id);
     }
     return this;
@@ -88,7 +95,10 @@ export class ConditionBuilder {
       config,
     };
 
-    this.parentBuilder.addStep(step);
+    // Insert the condition step BEFORE the branch steps so that the linear
+    // chain (and firstStepId) flows: ... → conditionStep → (branch steps are
+    // side-pocketed, not in the chain) → step.next (next main step).
+    this.parentBuilder.addStepAt(this.insertionIndex, step);
     return this.parentBuilder;
   }
 }
@@ -365,6 +375,11 @@ export class WorkflowBuilder {
   // Internal helpers
   // -------------------------------------------------------------------------
 
+  /** Returns the current number of registered steps (used by ConditionBuilder). */
+  stepsLength(): number {
+    return this._steps.length;
+  }
+
   /** Add a step and wire the previous step's .next to this one */
   addStep(step: WorkflowStep): void {
     // Wire previous step to this one
@@ -376,6 +391,34 @@ export class WorkflowBuilder {
     }
     this._steps.push(step);
     this._lastStepId = step.id;
+  }
+
+  /**
+   * Insert a step at a specific index in the step array, wiring the linear
+   * chain. Used by ConditionBuilder.end() to place the condition step BEFORE
+   * its branch steps so firstStepId resolves correctly.
+   */
+  addStepAt(index: number, step: WorkflowStep): void {
+    // Wire previous step's .next to this step
+    if (this._lastStepId) {
+      const prev = this._steps.find(s => s.id === this._lastStepId);
+      if (prev && !prev.next) {
+        prev.next = step.id;
+      }
+    }
+    // Splice the condition step before the branch steps
+    this._steps.splice(index, 0, step);
+    this._lastStepId = step.id;
+  }
+
+  /**
+   * Register a step into the step list WITHOUT wiring it into the linear chain.
+   * Used for branch steps inside condition blocks — they are stored in the step
+   * registry so the engine can look them up, but they are NOT part of the main
+   * sequential execution path.
+   */
+  registerStep(step: WorkflowStep): void {
+    this._steps.push(step);
   }
 
   /** Build without validation - used internally for sub-builders */

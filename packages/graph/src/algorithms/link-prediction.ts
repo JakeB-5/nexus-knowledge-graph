@@ -116,7 +116,7 @@ export function katzIndex(
   // Build adjacency list
   const adj = new Map<string, string[]>();
   for (const node of nodes) {
-    adj.set(node.id, graph.getNeighbors(node.id, "both"));
+    adj.set(node, graph.getNeighbors(node, "both"));
   }
 
   // BFS-style path counting up to maxHops
@@ -218,7 +218,6 @@ export function ensembleLinkPrediction(
     "resource-allocation",
   ],
 ): LinkScore[] {
-  const nodes = graph.getAllNodes().map((n) => n.id);
   const ensembleScores = new Map<string, number>();
 
   for (const method of methods) {

@@ -1,6 +1,5 @@
 // NotificationDispatcher - routes notifications to channels, handles retries and rate limiting
 
-import { randomUUID } from 'node:crypto';
 import {
   type Notification,
   type DeliveryRecord,

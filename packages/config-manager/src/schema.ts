@@ -77,7 +77,8 @@ export class SchemaValidator {
 
   /** Check if a key is a secret */
   isSecret(key: string): boolean {
-    return this.schema[key]?.secret === true;
+    const s = this.schema[key];
+    return s?.secret === true || s?.type === 'secret';
   }
 
   /** Generate a config template with defaults and documentation */
@@ -208,6 +209,10 @@ export class SchemaValidator {
   }
 
   private getNestedValue(obj: Record<string, unknown>, key: string): unknown {
+    // First try the flat dot-notation key directly (e.g. { "app.name": "Nexus" })
+    if (key in obj) return obj[key];
+
+    // Fall back to nested navigation (e.g. { app: { name: "Nexus" } })
     const parts = key.split(".");
     let current: unknown = obj;
 

@@ -173,8 +173,8 @@ describe("pSettle", () => {
       Promise.resolve(1),
       Promise.reject(new Error("oops")),
     ]);
-    expect(results[0].status).toBe("fulfilled");
-    expect(results[1].status).toBe("rejected");
+    expect(results[0]!.status).toBe("fulfilled");
+    expect(results[1]!.status).toBe("rejected");
   });
 });
 

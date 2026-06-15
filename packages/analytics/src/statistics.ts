@@ -222,6 +222,8 @@ export function chiSquare(observed: number[], expected: number[]): number {
   for (let i = 0; i < n; i++) {
     const obs = observed[i] ?? 0;
     const exp = expected[i] ?? 0;
+    // Skip buckets where expected is 0 to avoid division by zero. A bucket with
+    // observed = 0 but expected > 0 still contributes (0 - exp)^2 / exp.
     if (exp > 0) {
       chi2 += (obs - exp) ** 2 / exp;
     }

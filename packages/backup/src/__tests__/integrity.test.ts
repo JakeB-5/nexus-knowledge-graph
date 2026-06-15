@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { IntegrityChecker } from "../integrity.js";
 import { BackupExporter } from "../exporter.js";
-import { BackupFormat, BackupStatus } from "../types.js";
 import type { BackupMetadata, BackupNode, BackupEdge, BackupPayload } from "../types.js";
 
 function makeNode(id: string): BackupNode {
@@ -12,23 +11,6 @@ function makeEdge(id: string, src: string, tgt: string): BackupEdge {
   return { id, sourceId: src, targetId: tgt, type: "relates_to", properties: {}, createdAt: "2024-01-01T00:00:00Z", updatedAt: "2024-01-01T00:00:00Z" };
 }
 
-function makeMetadata(content: Buffer, overrides: Partial<BackupMetadata> = {}): BackupMetadata {
-  const checker = new IntegrityChecker();
-  return {
-    id: "bk-1",
-    timestamp: new Date(),
-    schemaVersion: 1,
-    format: BackupFormat.Json,
-    size: content.length,
-    nodeCount: 0,
-    edgeCount: 0,
-    userCount: 0,
-    status: BackupStatus.Completed,
-    checksum: checker.verifyChecksum(content, "") ? "" : checker["computeChecksum"]?.(content) ?? "",
-    tags: [],
-    ...overrides,
-  };
-}
 
 describe("IntegrityChecker", () => {
   const checker = new IntegrityChecker();

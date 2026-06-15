@@ -5,7 +5,6 @@ import {
   type DeliveryRecord,
   type ListNotificationsOptions,
   type NotificationStats,
-  NotificationChannel,
   DeliveryStatus,
 } from './types.js';
 
@@ -140,7 +139,7 @@ export class InMemoryNotificationStore {
     const result: DeliveryRecord[] = [];
     for (const records of this.deliveryRecords.values()) {
       for (const r of records) {
-        if (r.status === DeliveryStatus.Failed && r.attempts < maxAttempts) {
+        if (r.status === DeliveryStatus.Failed && r.attempts <= maxAttempts) {
           result.push({ ...r });
         }
       }

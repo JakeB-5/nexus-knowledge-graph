@@ -31,40 +31,6 @@ export function stronglyConnectedComponents(graph: Graph): SCCResult {
   const onStack = new Map<string, boolean>();
   const stack: string[] = [];
   const components: string[][] = [];
-  let counter = 0;
-
-  function strongConnect(v: string): void {
-    index.set(v, counter);
-    lowlink.set(v, counter);
-    counter++;
-    stack.push(v);
-    onStack.set(v, true);
-
-    // Explore outgoing neighbors
-    for (const w of graph.getNeighbors(v, "outgoing")) {
-      if (!index.has(w)) {
-        // w not yet visited
-        strongConnect(w);
-        lowlink.set(v, Math.min(lowlink.get(v)!, lowlink.get(w)!));
-      } else if (onStack.get(w)) {
-        // w is on stack and hence in current SCC
-        lowlink.set(v, Math.min(lowlink.get(v)!, index.get(w)!));
-      }
-    }
-
-    // If v is a root node, pop the stack to get the SCC
-    if (lowlink.get(v) === index.get(v)) {
-      const component: string[] = [];
-      let w: string;
-      do {
-        w = stack.pop()!;
-        onStack.set(w, false);
-        component.push(w);
-      } while (w !== v);
-      components.push(component);
-    }
-  }
-
   // Use iterative approach to avoid stack overflow on large graphs
   for (const v of nodes) {
     if (!index.has(v)) {

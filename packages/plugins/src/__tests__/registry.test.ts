@@ -241,7 +241,6 @@ describe("PluginRegistry", () => {
 
     it("isolates event bus per plugin emit namespace", async () => {
       const received: unknown[] = [];
-      let listenerCtx: PluginContext | null = null;
 
       registry.register(
         makePlugin("emitter", {
@@ -253,7 +252,6 @@ describe("PluginRegistry", () => {
       registry.register(
         makePlugin("listener", {
           initFn: (ctx) => {
-            listenerCtx = ctx;
             ctx.on("emitter:data-ready", (payload) => received.push(payload));
           },
         }),

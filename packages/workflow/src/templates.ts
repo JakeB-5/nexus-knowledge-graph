@@ -1,6 +1,6 @@
 // Pre-built workflow templates for common Nexus automation patterns
 
-import { WorkflowDefinition, StepType, TriggerType } from './types.js';
+import { WorkflowDefinition } from './types.js';
 import { createWorkflow } from './builder.js';
 
 // -------------------------------------------------------------------------

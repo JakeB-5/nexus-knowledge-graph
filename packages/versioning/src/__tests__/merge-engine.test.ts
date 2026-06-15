@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MergeEngine } from '../merge-engine.js';
-import { MergeStrategy } from '../types.js';
+import { ChangeType, MergeStrategy } from '../types.js';
 import type { Version } from '../types.js';
 
 function makeVersion(
@@ -102,8 +102,8 @@ describe('MergeEngine', () => {
       expect(result.success).toBe(false);
       expect(result.conflicts).toHaveLength(1);
       expect(result.conflicts[0]!.field).toBe('title');
-      expect(result.conflicts[0]!.ourValue).toBe('Their Title');
-      expect(result.conflicts[0]!.theirValue).toBe('Our Title');
+      expect(result.conflicts[0]!.ourValue).toBe('Our Title');
+      expect(result.conflicts[0]!.theirValue).toBe('Their Title');
     });
 
     it('no conflict when both sides make the identical change', () => {
@@ -181,8 +181,8 @@ describe('MergeEngine', () => {
       const mergeResult = engine.merge(base, ours, theirs, MergeStrategy.FieldLevel);
       const resolved = engine.autoResolveConflicts(mergeResult, MergeStrategy.Ours);
       expect(resolved.success).toBe(true);
-      // ours.x = theirs = 2 (theirs is passed as ours in merge call perspective)
-      expect(typeof resolved.mergedData['x']).toBe('number');
+      // Ours strategy picks our local value: ours.x = 1.
+      expect(resolved.mergedData['x']).toBe(1);
     });
 
     it('auto-resolves with Theirs strategy', () => {
@@ -216,15 +216,15 @@ describe('MergeEngine', () => {
 
   describe('detectConflicts', () => {
     it('returns empty array when no overlapping fields changed', () => {
-      const ourChanges = [{ field: 'a', type: 'modify' as const, oldValue: 1, newValue: 2, description: '' }];
-      const theirChanges = [{ field: 'b', type: 'modify' as const, oldValue: 3, newValue: 4, description: '' }];
+      const ourChanges = [{ field: 'a', type: ChangeType.Modify, oldValue: 1, newValue: 2, description: '' }];
+      const theirChanges = [{ field: 'b', type: ChangeType.Modify, oldValue: 3, newValue: 4, description: '' }];
       const conflicts = engine.detectConflicts(ourChanges, theirChanges, { a: 1, b: 3 }, { a: 2, b: 3 }, { a: 1, b: 4 });
       expect(conflicts).toHaveLength(0);
     });
 
     it('detects conflict on same field with different values', () => {
-      const ourChanges = [{ field: 'name', type: 'modify' as const, oldValue: 'A', newValue: 'B', description: '' }];
-      const theirChanges = [{ field: 'name', type: 'modify' as const, oldValue: 'A', newValue: 'C', description: '' }];
+      const ourChanges = [{ field: 'name', type: ChangeType.Modify, oldValue: 'A', newValue: 'B', description: '' }];
+      const theirChanges = [{ field: 'name', type: ChangeType.Modify, oldValue: 'A', newValue: 'C', description: '' }];
       const conflicts = engine.detectConflicts(
         ourChanges, theirChanges,
         { name: 'A' }, { name: 'B' }, { name: 'C' },

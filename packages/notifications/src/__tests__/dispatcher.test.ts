@@ -1,6 +1,6 @@
 // NotificationDispatcher tests
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { NotificationDispatcher, type ChannelHandler } from '../dispatcher.js';
 import { InMemoryNotificationStore } from '../store.js';
 import { PreferencesManager } from '../preferences.js';
@@ -179,7 +179,7 @@ describe('NotificationDispatcher - retry on failure', () => {
 
 describe('NotificationDispatcher - rate limiting', () => {
   it('skips delivery when rate limit is exceeded', async () => {
-    const { dispatcher, store, preferences } = makeDispatcher({ rateLimit: 1 });
+    const { dispatcher, store } = makeDispatcher({ rateLimit: 1 });
 
     const mockSend = vi.fn().mockResolvedValue(undefined);
     const handler: ChannelHandler = {

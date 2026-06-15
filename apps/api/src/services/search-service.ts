@@ -145,18 +145,17 @@ export class SearchService {
       pagedHits.map((h) => getNodeById(this.db, h.id)),
     );
 
-    const results: SearchResult<NodeRecord>[] = pagedHits
-      .map((hit, i) => {
-        const node = nodeRecords[i];
-        if (!node) return null;
-        if (options.nodeTypes?.length && !options.nodeTypes.includes(node.type)) return null;
-        return {
-          item: node,
-          score: hit.score,
-          highlights: hit.highlights,
-        };
-      })
-      .filter((r): r is SearchResult<NodeRecord> => r !== null);
+    const results: SearchResult<NodeRecord>[] = pagedHits.flatMap((hit, i) => {
+      const node = nodeRecords[i];
+      if (!node) return [];
+      if (options.nodeTypes?.length && !options.nodeTypes.includes(node.type)) return [];
+      const result: SearchResult<NodeRecord> = {
+        item: node,
+        score: hit.score,
+        highlights: hit.highlights,
+      };
+      return [result];
+    });
 
     // Sort by score descending
     results.sort((a, b) => b.score - a.score || b.item.updatedAt.getTime() - a.item.updatedAt.getTime());

@@ -2,14 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   GraphQueryBuilder,
   graphQuery,
-  NodeQueryBuilder,
-  EdgeQueryBuilder,
-  TraversalBuilder,
-  PathBuilder,
-  NeighborsBuilder,
-  PatternBuilder,
 } from '../graph-query-builder.js';
-import { Operator, SortDirection } from '../types.js';
+import { SortDirection } from '../types.js';
 
 describe('GraphQueryBuilder', () => {
   describe('factory', () => {
@@ -171,9 +165,8 @@ describe('GraphQueryBuilder', () => {
     it('applies node type filter', () => {
       const { sql, params } = graphQuery()
         .traverse('x')
-        .filterNodes((nb) => nb.ofType('concept' as never))
+        .filterNodes((nb) => nb.whereEq('type', 'concept'))
         .toSQL();
-      // filterNodes on NodeQueryBuilder doesn't have ofType, we test conditions
       expect(sql).toContain('WITH RECURSIVE');
       expect(params.length).toBeGreaterThan(0);
     });

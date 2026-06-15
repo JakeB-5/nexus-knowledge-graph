@@ -1,4 +1,4 @@
-import { ilike, or, eq, and, sql } from "drizzle-orm";
+import { ilike, or, eq, and } from "drizzle-orm";
 import { nodes } from "@nexus/db";
 import { NexusError, MAX_SEARCH_QUERY_LENGTH } from "@nexus/shared";
 import type { GraphQLContext } from "../../context.js";
@@ -6,7 +6,7 @@ import type { DbNode } from "../../dataloaders.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface SearchInput {
+export interface SearchInput {
   query: string;
   nodeTypes?: string[];
   limit?: number;
@@ -14,7 +14,7 @@ interface SearchInput {
   semantic?: boolean;
 }
 
-interface SearchResultItem {
+export interface SearchResultItem {
   node: DbNode;
   score: number;
   highlights: string[];

@@ -120,7 +120,7 @@ describe('OperationTransform', () => {
       const composed = ot.compose(op1, op2);
       expect(composed).toHaveLength(1);
       if (composed[0]!.type === 'insert') {
-        expect(composed[0].text).toBe('Hello World');
+        expect(composed[0]!.text).toBe('Hello World');
       }
     });
 
@@ -130,7 +130,7 @@ describe('OperationTransform', () => {
       const composed = ot.compose(op1, op2);
       expect(composed).toHaveLength(1);
       if (composed[0]!.type === 'delete') {
-        expect(composed[0].length).toBe(7);
+        expect(composed[0]!.length).toBe(7);
       }
     });
 

@@ -143,7 +143,7 @@ export class MockAIProvider extends BaseAIProvider {
 
     const customText = this.mockConfig.completionHandler?.(messages, options);
     const text = customText ?? this.mockConfig.defaultCompletionText;
-    const lastUserMsg = messages.findLast((m) => m.role === 'user')?.content ?? '';
+    const lastUserMsg = messages.findLast((m: ChatMessage) => m.role === 'user')?.content ?? '';
 
     return {
       text,

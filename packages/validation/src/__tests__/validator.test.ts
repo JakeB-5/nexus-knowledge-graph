@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Validator, FieldBuilder, createValidator, passwordMatchRule } from "../validator.js";
+import { FieldBuilder, createValidator, passwordMatchRule } from "../validator.js";
 
 // Helper to get a fresh field builder
 const field = () => new FieldBuilder();

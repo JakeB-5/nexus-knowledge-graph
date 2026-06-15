@@ -15,10 +15,11 @@ export function deepClone<T>(obj: T): T {
  */
 export function deepMerge<T extends Record<string, unknown>>(
   target: T,
-  source: Partial<T>,
+  // Accepts arbitrary keys: a deep merge may introduce keys not present in `target`.
+  source: Record<string, unknown>,
 ): T {
   const result: Record<string, unknown> = { ...target };
-  for (const key of Object.keys(source) as Array<keyof T>) {
+  for (const key of Object.keys(source)) {
     const sourceVal = source[key];
     const targetVal = result[key as string];
     if (

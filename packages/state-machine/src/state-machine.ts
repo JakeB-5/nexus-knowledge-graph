@@ -26,7 +26,6 @@ export class StateMachine<
   private _processing: boolean;
   private _parallelStates: Map<StateId, StateMachine<TContext, TEvent>>;
   private _childMachine: StateMachine<TContext, TEvent> | null;
-  private _stateEnteredAt: number;
 
   constructor(
     definition: StateMachineDefinition<TContext, TEvent>,
@@ -40,7 +39,6 @@ export class StateMachine<
     this._processing = false;
     this._parallelStates = new Map();
     this._childMachine = null;
-    this._stateEnteredAt = Date.now();
     this._options = {
       maxHistory: options.maxHistory ?? 0,
       async: options.async ?? false,
@@ -205,7 +203,6 @@ export class StateMachine<
 
     // Update state
     this._currentState = transition.to;
-    this._stateEnteredAt = Date.now();
 
     // Record in history
     const record: TransitionRecord<TEvent> = {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { ConfigManager } from "../config-manager.js";
 import { MemoryProvider } from "../providers/memory.js";
 import { ConfigSource } from "../types.js";

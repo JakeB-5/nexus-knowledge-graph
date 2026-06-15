@@ -1,6 +1,6 @@
 // Role-Based Access Control (RBAC) implementation
 
-import { Permission, Role, RoleDefinition, ResourceType } from "./types.js";
+import { Permission, Role, RoleDefinition } from "./types.js";
 
 // Default role definitions with permission sets
 const DEFAULT_ROLE_DEFINITIONS: RoleDefinition[] = [

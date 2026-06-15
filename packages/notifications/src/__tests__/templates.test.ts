@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { TemplateEngine } from '../templates.js';
-import { NotificationType, NotificationChannel } from '../types.js';
+import { NotificationType } from '../types.js';
 import type { Notification } from '../types.js';
 
 const ENGINE_CONFIG = {

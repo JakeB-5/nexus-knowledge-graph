@@ -5,8 +5,6 @@ import {
   createTestEdge,
   createTestUser,
   createTestDocument,
-  createConnectedGraph,
-  resetSequence,
 } from './factories.js';
 import type { TestGraph, TestNode, TestEdge, TestUser, TestDocument } from './factories.js';
 

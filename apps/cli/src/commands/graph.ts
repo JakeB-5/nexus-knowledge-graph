@@ -26,7 +26,7 @@ graphCommands
       console.log(chalk.blue(`Traversal from ${nodeId}:`));
       console.log(`Visited: ${result.visited.length} nodes`);
 
-      for (const [target, path] of Object.entries(result.paths)) {
+      for (const [_target, path] of Object.entries(result.paths)) {
         console.log(`  ${chalk.gray(path.join(" → "))}`);
       }
     } catch (err) {

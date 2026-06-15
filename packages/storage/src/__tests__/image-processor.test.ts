@@ -21,8 +21,10 @@ function makePNG(width: number, height: number): Buffer {
 }
 
 function makeJPEG(width: number, height: number): Buffer {
-  // SOI marker FF D8
-  // APP0 marker FF E0 with length 16
+  // SOI marker FF D8 (offsets 0-1)
+  // APP0 marker FF E0 (offsets 2-3) with segment length 16. Per the JPEG spec the
+  // length field counts its own 2 bytes + 14 payload bytes but NOT the 2 marker
+  // bytes, so the next marker sits at 2 (after SOI) + 2 (APP0 marker) + 16 = 20.
   // SOF0 marker FF C0 + length 11 + precision 8 + height 2 bytes + width 2 bytes
   const buf = Buffer.alloc(30);
   // SOI
@@ -31,15 +33,15 @@ function makeJPEG(width: number, height: number): Buffer {
   // APP0
   buf[2] = 0xff;
   buf[3] = 0xe0;
-  buf.writeUInt16BE(16, 4); // length = 16
-  // Fill APP0 data (14 bytes of padding)
-  // SOF0 at offset 2 + 2 + 16 = 20
-  buf[18] = 0xff;
-  buf[19] = 0xc0;
-  buf.writeUInt16BE(11, 20); // segment length
-  buf[22] = 8;               // precision
-  buf.writeUInt16BE(height, 23);
-  buf.writeUInt16BE(width, 25);
+  buf.writeUInt16BE(16, 4); // segment length = 16 (covers offsets 4..19)
+  // APP0 payload occupies offsets 6..19 (padding)
+  // SOF0 at offset 20
+  buf[20] = 0xff;
+  buf[21] = 0xc0;
+  buf.writeUInt16BE(11, 22); // segment length
+  buf[24] = 8;               // precision
+  buf.writeUInt16BE(height, 25);
+  buf.writeUInt16BE(width, 27);
   return buf;
 }
 

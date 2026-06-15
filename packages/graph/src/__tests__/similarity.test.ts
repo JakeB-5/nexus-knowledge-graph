@@ -10,11 +10,6 @@ import {
   topKSimilarNodes,
 } from "../algorithms/similarity.js";
 import {
-  commonNeighborsScore,
-  jaccardScore,
-  adamicAdarScore,
-  preferentialAttachmentScore,
-  resourceAllocationScore,
   katzIndex,
   predictTopKEdges,
 } from "../algorithms/link-prediction.js";

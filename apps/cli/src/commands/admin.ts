@@ -4,6 +4,7 @@ import ora from "ora";
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { NexusClient } from "@nexus/sdk";
+import type { NodeType } from "@nexus/shared";
 import { getApiUrl, getToken, getConfig, saveConfig } from "../config.js";
 
 function getClient(): NexusClient {
@@ -142,7 +143,7 @@ adminCommands
           try {
             await client.createNode({
               title: String(node["title"] ?? ""),
-              type: String(node["type"] ?? "document"),
+              type: String(node["type"] ?? "document") as NodeType,
               content: String(node["content"] ?? ""),
               ownerId: String(node["ownerId"] ?? "00000000-0000-0000-0000-000000000000"),
               metadata: (node["metadata"] as Record<string, string>) ?? {},

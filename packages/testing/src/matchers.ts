@@ -38,15 +38,6 @@ function isValidEdge(edge: unknown): edge is TestEdge {
 
 // ── Graph utilities ────────────────────────────────────────────────────────
 
-function buildAdjacency(graph: TestGraph): Map<string, Set<string>> {
-  const adj = new Map<string, Set<string>>();
-  for (const node of graph.nodes) adj.set(node.id, new Set());
-  for (const edge of graph.edges) {
-    if (!adj.has(edge.sourceId)) adj.set(edge.sourceId, new Set());
-    adj.get(edge.sourceId)!.add(edge.targetId);
-  }
-  return adj;
-}
 
 function isConnected(graph: TestGraph): boolean {
   if (graph.nodes.length === 0) return true;
@@ -78,29 +69,35 @@ function isConnected(graph: TestGraph): boolean {
 }
 
 function hasCycle(graph: TestGraph): boolean {
-  const adj = buildAdjacency(graph);
+  // Build undirected adjacency so that topologies like 'complete' (which only
+  // stores forward edges i→j where j>i) are still detected as cyclic.
+  const adj = new Map<string, Set<string>>();
+  for (const node of graph.nodes) adj.set(node.id, new Set());
+  for (const edge of graph.edges) {
+    if (!adj.has(edge.sourceId)) adj.set(edge.sourceId, new Set());
+    if (!adj.has(edge.targetId)) adj.set(edge.targetId, new Set());
+    adj.get(edge.sourceId)!.add(edge.targetId);
+    adj.get(edge.targetId)!.add(edge.sourceId);
+  }
+
   const visited = new Set<string>();
-  const inStack = new Set<string>();
 
-  function dfs(nodeId: string): boolean {
+  function dfs(nodeId: string, parentId: string | null): boolean {
     visited.add(nodeId);
-    inStack.add(nodeId);
-
     for (const neighbor of adj.get(nodeId) ?? []) {
       if (!visited.has(neighbor)) {
-        if (dfs(neighbor)) return true;
-      } else if (inStack.has(neighbor)) {
+        if (dfs(neighbor, nodeId)) return true;
+      } else if (neighbor !== parentId) {
+        // Found a back-edge to a previously visited non-parent node
         return true;
       }
     }
-
-    inStack.delete(nodeId);
     return false;
   }
 
   for (const node of graph.nodes) {
     if (!visited.has(node.id)) {
-      if (dfs(node.id)) return true;
+      if (dfs(node.id, null)) return true;
     }
   }
 

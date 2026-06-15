@@ -303,7 +303,7 @@ export const typeDefs = gql`
     traverse(input: TraversalInput!): TraversalResult!
     shortestPath(sourceId: UUID!, targetId: UUID!, direction: TraversalDirection): ShortestPathResult!
     pageRank(topN: Int, dampingFactor: Float): [PageRankEntry!]!
-    communities(resolution: Float): [Community!]!
+    communities: [Community!]!
     graphStats: GraphStats!
 
     # Search

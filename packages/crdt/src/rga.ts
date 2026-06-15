@@ -45,9 +45,11 @@ function rgaIdsEqual(a: RGAId | null, b: RGAId | null): boolean {
  * Returns positive when a should come BEFORE b in the list.
  */
 function rgaIdPriority(a: RGAId, b: RGAId): number {
-  if (a.counter !== b.counter) return b.counter - a.counter; // higher counter first
-  if (a.nodeId > b.nodeId) return -1; // higher nodeId first
-  if (a.nodeId < b.nodeId) return 1;
+  // Positive result means `a` should come BEFORE `b`.
+  // Higher counter wins; ties broken by higher nodeId.
+  if (a.counter !== b.counter) return a.counter - b.counter; // higher counter first
+  if (a.nodeId > b.nodeId) return 1; // higher nodeId first
+  if (a.nodeId < b.nodeId) return -1;
   return 0;
 }
 
@@ -404,7 +406,8 @@ export class RGA<T = string> {
     for (const span of spans) {
       const resolved = this.resolveMarker(span.startId, span.endId);
       if (resolved) {
-        markers.push({ type: span.type, ...resolved });
+        // resolved.start/end are visible indices; RichTextMarker uses startIndex/endIndex
+        markers.push({ type: span.type, startIndex: resolved.start, endIndex: resolved.end });
       }
     }
     return markers;

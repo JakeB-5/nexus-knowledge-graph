@@ -70,13 +70,6 @@ function containsVowel(stem: string): boolean {
   return /[aeiou]/.test(stem);
 }
 
-function endsWithDouble(stem: string): boolean {
-  if (stem.length < 2) return false;
-  const last = stem[stem.length - 1]!;
-  return stem[stem.length - 2] === last && !/[aeiouylsz]/.test(last) === false
-    ? /[^aeiou]/.test(last) && stem[stem.length - 2] === last
-    : false;
-}
 
 function doubleConsonant(stem: string): boolean {
   const len = stem.length;

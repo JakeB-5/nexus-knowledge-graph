@@ -61,8 +61,9 @@ describe('ExtractChain', () => {
   beforeEach(() => {
     provider = new MockAIProvider({
       completionHandler: (messages) => {
-        const userMsg = messages.find((m) => m.role === 'user')?.content ?? '';
-        if (userMsg.includes('Alice') || userMsg.includes('entity')) {
+        // Distinguish entity vs relation calls by system prompt content
+        const systemMsg = messages.find((m) => m.role === 'system')?.content ?? '';
+        if (systemMsg.includes('named entities') || systemMsg.includes('entity')) {
           return '[{"text": "Alice", "type": "Person", "confidence": 0.9}, {"text": "Acme Corp", "type": "Organization", "confidence": 0.85}]';
         }
         return '[{"source": "Alice", "relation": "works_at", "target": "Acme Corp", "confidence": 0.88}]';

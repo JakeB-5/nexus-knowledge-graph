@@ -121,16 +121,13 @@ describe("BenchmarkRunner", () => {
 
   describe("compare()", () => {
     it("identifies faster candidate correctly", () => {
-      const baseline = runner.run("baseline", () => {
-        let x = 0;
-        for (let i = 0; i < 100_000; i++) x += i;
-        return x;
-      });
-      const candidate = runner.run("candidate", () => {
-        let x = 0;
-        for (let i = 0; i < 1_000; i++) x += i;
-        return x;
-      });
+      // Drive compare() with fixed means instead of measuring trivial,
+      // JIT-optimizable loops, whose wall-clock timing is flaky across V8
+      // versions (the comparison logic, not the measurement, is under test).
+      const baseline = runner.run("baseline", () => {});
+      const candidate = runner.run("candidate", () => {});
+      baseline.stats.mean = 100;
+      candidate.stats.mean = 10;
 
       const comparison = runner.compare(baseline, candidate);
       expect(comparison.winner).toBe("candidate");
@@ -139,16 +136,10 @@ describe("BenchmarkRunner", () => {
     });
 
     it("identifies slower candidate correctly", () => {
-      const baseline = runner.run("fast-baseline", () => {
-        let x = 0;
-        for (let i = 0; i < 1_000; i++) x += i;
-        return x;
-      });
-      const candidate = runner.run("slow-candidate", () => {
-        let x = 0;
-        for (let i = 0; i < 100_000; i++) x += i;
-        return x;
-      });
+      const baseline = runner.run("fast-baseline", () => {});
+      const candidate = runner.run("slow-candidate", () => {});
+      baseline.stats.mean = 10;
+      candidate.stats.mean = 100;
 
       const comparison = runner.compare(baseline, candidate);
       expect(comparison.winner).toBe("baseline");

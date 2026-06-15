@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ExpressionEvaluator } from '../expression.js';
 import { ActionStepExecutor } from '../steps/action-step.js';
 import { ConditionStepExecutor } from '../steps/condition-step.js';
@@ -11,7 +11,6 @@ import {
   WorkflowStep,
   StepResult,
   WorkflowError,
-  WorkflowErrorCode,
 } from '../types.js';
 
 function makeCtx(vars: Record<string, unknown> = {}): ExecutionContext {

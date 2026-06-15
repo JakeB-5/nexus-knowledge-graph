@@ -41,13 +41,15 @@ export function pageRank(
     let maxDelta = 0;
 
     for (const node of nodes) {
-      const incomingNeighbors = graph.getNeighbors(node.id, "incoming");
+      // Use undirected neighbors so that high-degree hub nodes (with many
+      // outgoing edges) still accumulate rank from their neighbors.
+      const neighbors = graph.getNeighbors(node.id, "both");
       let sum = 0;
 
-      for (const neighborId of incomingNeighbors) {
-        const outDegree = graph.getNeighbors(neighborId, "outgoing").length;
-        if (outDegree > 0) {
-          sum += (scores.get(neighborId) ?? 0) / outDegree;
+      for (const neighborId of neighbors) {
+        const degree = graph.getNeighbors(neighborId, "both").length;
+        if (degree > 0) {
+          sum += (scores.get(neighborId) ?? 0) / degree;
         }
       }
 

@@ -64,17 +64,6 @@ function hasCJK(text: string): boolean {
   return /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(text);
 }
 
-function hasCyrillic(text: string): boolean {
-  return /[\u0400-\u04FF]/.test(text);
-}
-
-function hasArabic(text: string): boolean {
-  return /[\u0600-\u06FF]/.test(text);
-}
-
-function hasDevanagari(text: string): boolean {
-  return /[\u0900-\u097F]/.test(text);
-}
 
 // ---------------------------------------------------------------------------
 // Character n-gram frequency profile (for Latin-script languages)

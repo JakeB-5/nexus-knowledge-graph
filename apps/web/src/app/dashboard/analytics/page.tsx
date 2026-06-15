@@ -143,7 +143,7 @@ export default function AnalyticsPage() {
                   <div className="h-1.5 w-20 rounded-full bg-gray-100 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-nexus-500"
-                      style={{ width: `${(node.connectionCount / TOP_NODES[0].connectionCount) * 100}%` }}
+                      style={{ width: `${(node.connectionCount / (TOP_NODES[0]?.connectionCount ?? 1)) * 100}%` }}
                     />
                   </div>
                   <span className="w-8 text-right text-xs tabular-nums text-gray-500">{node.connectionCount}</span>
@@ -167,7 +167,7 @@ export default function AnalyticsPage() {
                   <div className="h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-nexus-400"
-                      style={{ width: `${(q.count / SEARCH_QUERIES[0].count) * 100}%` }}
+                      style={{ width: `${(q.count / (SEARCH_QUERIES[0]?.count ?? 1)) * 100}%` }}
                     />
                   </div>
                   <span className="text-xs text-gray-400 shrink-0">avg {q.avgResults} results</span>

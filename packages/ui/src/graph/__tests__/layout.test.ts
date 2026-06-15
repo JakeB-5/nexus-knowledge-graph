@@ -70,8 +70,10 @@ function allDistinct(result: LayoutResult): boolean {
   const pts = Array.from(result.nodes.values());
   for (let i = 0; i < pts.length; i++) {
     for (let j = i + 1; j < pts.length; j++) {
-      const dx = pts[i].x - pts[j].x;
-      const dy = pts[i].y - pts[j].y;
+      const pi = pts[i]!;
+      const pj = pts[j]!;
+      const dx = pi.x - pj.x;
+      const dy = pi.y - pj.y;
       if (Math.sqrt(dx * dx + dy * dy) < 0.5) return false;
     }
   }
@@ -94,7 +96,7 @@ function contractTests(name: string, algo: LayoutAlgorithm, type: LayoutOptions[
     });
 
     it('places all nodes for a multi-node graph', () => {
-      const nodes = ['a', 'b', 'c', 'd'].map(makeNode);
+      const nodes = ['a', 'b', 'c', 'd'].map(id => makeNode(id));
       const result = algo.compute(nodes, [], baseOptions({ type }));
       expect(result.nodes.size).toBe(4);
       for (const n of nodes) expect(result.nodes.has(n.id)).toBe(true);
@@ -117,7 +119,7 @@ function contractTests(name: string, algo: LayoutAlgorithm, type: LayoutOptions[
     });
 
     it('handles disconnected graph', () => {
-      const nodes = ['a', 'b', 'c', 'd'].map(makeNode);
+      const nodes = ['a', 'b', 'c', 'd'].map(id => makeNode(id));
       const edges = [makeEdge('a', 'b')]; // only one edge
       const result = algo.compute(nodes, edges, baseOptions({ type }));
       expect(result.nodes.size).toBe(4);
@@ -140,7 +142,7 @@ describe('CircularLayout', () => {
     const radii = Array.from(result.nodes.values()).map(p =>
       Math.sqrt((p.x - cx) ** 2 + (p.y - cy) ** 2),
     );
-    const ref = radii[0];
+    const ref = radii[0]!;
     for (const r of radii) expect(r).toBeCloseTo(ref, 1);
   });
 
@@ -241,7 +243,7 @@ describe('HierarchicalLayout', () => {
     const result = algo.compute(nodes, edges, opts);
     const ys = ['n0', 'n1', 'n2', 'n3'].map(id => result.nodes.get(id)!.y);
     for (let i = 1; i < ys.length; i++) {
-      expect(ys[i]).toBeGreaterThan(ys[i - 1]);
+      expect(ys[i]!).toBeGreaterThan(ys[i - 1]!);
     }
   });
 
@@ -251,7 +253,7 @@ describe('HierarchicalLayout', () => {
     const result = algo.compute(nodes, edges, opts);
     const ys = ['n0', 'n1', 'n2', 'n3'].map(id => result.nodes.get(id)!.y);
     for (let i = 1; i < ys.length; i++) {
-      expect(ys[i]).toBeLessThan(ys[i - 1]);
+      expect(ys[i]!).toBeLessThan(ys[i - 1]!);
     }
   });
 
@@ -261,7 +263,7 @@ describe('HierarchicalLayout', () => {
     const result = algo.compute(nodes, edges, opts);
     const xs = ['n0', 'n1', 'n2', 'n3'].map(id => result.nodes.get(id)!.x);
     for (let i = 1; i < xs.length; i++) {
-      expect(xs[i]).toBeGreaterThan(xs[i - 1]);
+      expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
     }
   });
 
@@ -271,7 +273,7 @@ describe('HierarchicalLayout', () => {
     const result = algo.compute(nodes, edges, opts);
     const xs = ['n0', 'n1', 'n2', 'n3'].map(id => result.nodes.get(id)!.x);
     for (let i = 1; i < xs.length; i++) {
-      expect(xs[i]).toBeLessThan(xs[i - 1]);
+      expect(xs[i]!).toBeLessThan(xs[i - 1]!);
     }
   });
 
@@ -288,7 +290,7 @@ describe('HierarchicalLayout', () => {
   });
 
   it('handles a tree with multiple levels', () => {
-    const nodes = ['r', 'a', 'b', 'c', 'd', 'e'].map(makeNode);
+    const nodes = ['r', 'a', 'b', 'c', 'd', 'e'].map(id => makeNode(id));
     const edges = [
       makeEdge('r', 'a'), makeEdge('r', 'b'),
       makeEdge('a', 'c'), makeEdge('a', 'd'),
@@ -304,7 +306,7 @@ describe('HierarchicalLayout', () => {
   });
 
   it('handles cyclic graphs without crashing', () => {
-    const nodes = ['a', 'b', 'c'].map(makeNode);
+    const nodes = ['a', 'b', 'c'].map(id => makeNode(id));
     const edges = [makeEdge('a', 'b'), makeEdge('b', 'c'), makeEdge('c', 'a')];
     expect(() => algo.compute(nodes, edges, baseOptions({ type: 'hierarchical' }))).not.toThrow();
   });
@@ -338,7 +340,7 @@ describe('RadialLayout', () => {
   });
 
   it('places direct neighbors at equal radius from center', () => {
-    const nodes = ['c', 'a', 'b', 'd'].map(makeNode);
+    const nodes = ['c', 'a', 'b', 'd'].map(id => makeNode(id));
     const edges = [makeEdge('c', 'a'), makeEdge('c', 'b'), makeEdge('c', 'd')];
     const opts = baseOptions({ type: 'radial', centerNodeId: 'c', levelSpacing: 100 });
     const result = algo.compute(nodes, edges, opts);
@@ -347,12 +349,12 @@ describe('RadialLayout', () => {
       const p = result.nodes.get(id)!;
       return Math.sqrt((p.x - cc.x) ** 2 + (p.y - cc.y) ** 2);
     });
-    const ref = radii[0];
+    const ref = radii[0]!;
     for (const r of radii) expect(r).toBeCloseTo(ref, 1);
   });
 
   it('places nodes at increasing radius by BFS level', () => {
-    const nodes = ['c', 'a', 'b'].map(makeNode);
+    const nodes = ['c', 'a', 'b'].map(id => makeNode(id));
     const edges = [makeEdge('c', 'a'), makeEdge('a', 'b')];
     const opts = baseOptions({ type: 'radial', centerNodeId: 'c', levelSpacing: 100 });
     const result = algo.compute(nodes, edges, opts);
@@ -363,7 +365,7 @@ describe('RadialLayout', () => {
   });
 
   it('uses first node as center when centerNodeId not specified', () => {
-    const nodes = ['x', 'y', 'z'].map(makeNode);
+    const nodes = ['x', 'y', 'z'].map(id => makeNode(id));
     const opts = baseOptions({ type: 'radial' });
     const result = algo.compute(nodes, [], opts);
     const p = result.nodes.get('x')!;
@@ -372,7 +374,7 @@ describe('RadialLayout', () => {
   });
 
   it('handles disconnected nodes by placing them in outer ring', () => {
-    const nodes = ['c', 'connected', 'disconnected'].map(makeNode);
+    const nodes = ['c', 'connected', 'disconnected'].map(id => makeNode(id));
     const edges = [makeEdge('c', 'connected')];
     const opts = baseOptions({ type: 'radial', centerNodeId: 'c' });
     const result = algo.compute(nodes, edges, opts);
@@ -382,7 +384,7 @@ describe('RadialLayout', () => {
   });
 
   it('respects levelSpacing option', () => {
-    const nodes = ['c', 'a', 'b'].map(makeNode);
+    const nodes = ['c', 'a', 'b'].map(id => makeNode(id));
     const edges = [makeEdge('c', 'a'), makeEdge('a', 'b')];
     const r1 = algo.compute(nodes, edges, baseOptions({ type: 'radial', centerNodeId: 'c', levelSpacing: 50 }));
     const r2 = algo.compute(nodes, edges, baseOptions({ type: 'radial', centerNodeId: 'c', levelSpacing: 200 }));
@@ -402,7 +404,7 @@ describe('ForceDirectedLayout', () => {
 
   it('places connected nodes closer than unconnected ones', () => {
     // Two pairs: A-B connected, C-D not connected to each other
-    const nodes = ['a', 'b', 'c', 'd'].map(makeNode);
+    const nodes = ['a', 'b', 'c', 'd'].map(id => makeNode(id));
     const edges = [makeEdge('a', 'b')];
     const opts = baseOptions({
       type: 'force',
@@ -484,7 +486,7 @@ describe('LayoutEngine', () => {
     const radii = Array.from(result.nodes.values()).map(
       p => Math.sqrt((p.x - cx) ** 2 + (p.y - cy) ** 2),
     );
-    const ref = radii[0];
+    const ref = radii[0]!;
     for (const r of radii) expect(r).toBeCloseTo(ref, 1);
   });
 
@@ -497,7 +499,7 @@ describe('LayoutEngine', () => {
 
   it('addNodes delegates to algorithm', () => {
     const engine = new LayoutEngine();
-    const initialNodes = ['a', 'b', 'c'].map(makeNode);
+    const initialNodes = ['a', 'b', 'c'].map(id => makeNode(id));
     const opts = baseOptions({ type: 'circular' });
     const initial = engine.compute(initialNodes, [], opts);
     const updated = engine.addNodes(initial, [makeNode('d')], [], opts);
@@ -518,7 +520,7 @@ describe('LayoutEngine', () => {
     engine.register(custom);
     expect(engine.algorithmNames).toContain('custom');
     const result = engine.compute(
-      ['a', 'b', 'c'].map(makeNode),
+      ['a', 'b', 'c'].map(id => makeNode(id)),
       [],
       baseOptions({ type: 'custom' as LayoutOptions['type'] }),
     );
@@ -538,7 +540,7 @@ describe('LayoutEngine', () => {
       // No addNodes defined
     };
     engine.register(custom);
-    const initial = engine.compute(['a', 'b'].map(makeNode), [], baseOptions({ type: 'static' as LayoutOptions['type'] }));
+    const initial = engine.compute(['a', 'b'].map(id => makeNode(id)), [], baseOptions({ type: 'static' as LayoutOptions['type'] }));
     const updated = engine.addNodes(initial, [makeNode('c')], [], baseOptions({ type: 'static' as LayoutOptions['type'] }));
     expect(updated.nodes.size).toBe(3);
     expect(updated.nodes.has('c')).toBe(true);
@@ -567,13 +569,13 @@ describe('Incremental layout (addNodes)', () => {
       });
 
       it('includes all new nodes in result', () => {
-        const initial = algo.compute(['a', 'b'].map(makeNode), [], baseOptions({ type }));
+        const initial = algo.compute(['a', 'b'].map(id => makeNode(id)), [], baseOptions({ type }));
         const updated = algo.addNodes!(initial, [makeNode('c')], [], baseOptions({ type }));
         expect(updated.nodes.has('c')).toBe(true);
       });
 
       it('all positions remain finite after incremental add', () => {
-        const initial = algo.compute(['a', 'b', 'c'].map(makeNode), [], baseOptions({ type }));
+        const initial = algo.compute(['a', 'b', 'c'].map(id => makeNode(id)), [], baseOptions({ type }));
         const updated = algo.addNodes!(initial, [makeNode('d'), makeNode('e')], [], baseOptions({ type }));
         for (const p of updated.nodes.values()) {
           expect(isFinite(p.x) && isFinite(p.y)).toBe(true);

@@ -37,7 +37,7 @@ export function normalizeWhitespace(input: string): string {
   return input.replace(/\s+/g, " ").trim();
 }
 
-/** Truncate string to max length, appending suffix if truncated */
+/** Truncate string to max length (including suffix), appending suffix if truncated */
 export function truncate(maxLength: number, suffix = "..."): SanitizerStep {
   return (input: string) => {
     if (input.length <= maxLength) return input;
@@ -65,20 +65,20 @@ export function sanitizeFilePath(input: string): string {
   let path = input.replace(/\\/g, "/");
   // Remove null bytes
   path = path.replace(/\x00/g, ""); // eslint-disable-line no-control-regex
-  // Remove ../ sequences (repeated until stable)
-  let prev = "";
-  while (prev !== path) {
-    prev = path;
-    path = path.replace(/\.\.\/|\/\.\./g, "");
+
+  // Resolve the path segment by segment, collapsing any .. that would traverse up
+  const segments = path.split("/");
+  const stack: string[] = [];
+  for (const segment of segments) {
+    if (segment === "..") {
+      // Pop the last real segment if present; never go above root
+      if (stack.length > 0) stack.pop();
+    } else if (segment !== "." && segment !== "") {
+      stack.push(segment);
+    }
   }
-  // Remove leading slashes to prevent absolute paths
-  path = path.replace(/^\/+/, "");
-  // Remove any remaining .. segments
-  path = path
-    .split("/")
-    .filter((segment) => segment !== ".." && segment !== ".")
-    .join("/");
-  return path;
+
+  return stack.join("/");
 }
 
 /** Trim leading and trailing whitespace */

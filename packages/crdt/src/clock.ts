@@ -99,8 +99,10 @@ export function compareVectorClocks(
   for (const node of allNodes) {
     const aVal = a.clocks[node] ?? 0;
     const bVal = b.clocks[node] ?? 0;
-    if (aVal > bVal) bLessOrEqual = false;
-    if (bVal > aVal) aLessOrEqual = false;
+    // a is not ≤ b if a exceeds b at any component
+    if (aVal > bVal) aLessOrEqual = false;
+    // b is not ≤ a if b exceeds a at any component
+    if (bVal > aVal) bLessOrEqual = false;
   }
 
   if (aLessOrEqual && bLessOrEqual) return "equal";

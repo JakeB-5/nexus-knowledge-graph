@@ -98,7 +98,14 @@ export class SignedUrlGenerator {
       Object.keys(metadata).length > 0 ? metadata : undefined,
     );
 
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
+    // timingSafeEqual requires equal-length buffers; unequal lengths mean a
+    // tampered/truncated signature which is a mismatch by definition
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    const equal =
+      sigBuf.length === expBuf.length &&
+      crypto.timingSafeEqual(sigBuf, expBuf);
+    if (!equal) {
       throw new Error('SignedURL: signature mismatch');
     }
 

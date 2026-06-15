@@ -388,9 +388,9 @@ export class JSONImporter implements Importer<ParsedJSONDocument> {
 
   private estimateNodeCount(value: unknown): number {
     if (typeof value !== "object" || value === null) return 0;
-    if (Array.isArray(value)) return value.length + value.reduce((s, v) => s + this.estimateNodeCount(v), 0);
+    if (Array.isArray(value)) return value.length + (value as unknown[]).reduce((s: number, v) => s + this.estimateNodeCount(v), 0);
     return 1 + Object.values(value as Record<string, unknown>).reduce(
-      (s, v) => s + this.estimateNodeCount(v), 0,
+      (s: number, v) => s + this.estimateNodeCount(v), 0,
     );
   }
 

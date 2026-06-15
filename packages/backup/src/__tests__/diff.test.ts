@@ -255,5 +255,33 @@ describe("BackupDiff", () => {
       expect(merged.addedNodes.map((n) => n.id)).not.toContain("n2");
       expect(merged.removedNodeIds).not.toContain("n2");
     });
+
+    it("collapses add-then-remove of an edge into no change", () => {
+      const base = makePayload([makeNode("n1"), makeNode("n2")], [], [], "bk1");
+      const v2 = makePayload([makeNode("n1"), makeNode("n2")], [makeEdge("e1", "n1", "n2")], [], "bk2");
+      const v3 = makePayload([makeNode("n1"), makeNode("n2")], [], [], "bk3"); // e1 removed
+
+      const inc1 = differ.generateIncremental(base, v2);
+      const inc2 = differ.generateIncremental(v2, v3);
+
+      const merged = differ.mergeIncrementals([inc1, inc2]);
+
+      expect(merged.addedEdges.map((e) => e.id)).not.toContain("e1");
+      expect(merged.removedEdgeIds).not.toContain("e1");
+    });
+
+    it("collapses add-then-remove of a user into no change", () => {
+      const base = makePayload([], [], [], "bk1");
+      const v2 = makePayload([], [], [makeUser("u1")], "bk2");
+      const v3 = makePayload([], [], [], "bk3"); // u1 removed
+
+      const inc1 = differ.generateIncremental(base, v2);
+      const inc2 = differ.generateIncremental(v2, v3);
+
+      const merged = differ.mergeIncrementals([inc1, inc2]);
+
+      expect(merged.addedUsers.map((u) => u.id)).not.toContain("u1");
+      expect(merged.removedUserIds).not.toContain("u1");
+    });
   });
 });

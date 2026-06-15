@@ -114,8 +114,20 @@ export class ImportPipeline {
     const warnings: ImportWarning[] = [];
     let snapshot: { nodes: CreateNode[]; edges: CreateEdge[] } | null = null;
 
+    // Use per-run onProgress from importOptions if provided, falling back to constructor option
+    const reportProgress = (progress: Omit<ImportProgress, "message"> & { message?: string }): void => {
+      const cb = importOptions.onProgress ?? this.options.onProgress;
+      cb?.({
+        phase: progress.phase,
+        current: progress.current,
+        total: progress.total,
+        percentage: progress.percentage,
+        message: progress.message,
+      });
+    };
+
     // --- Parse ---
-    this.reportProgress({ phase: "parsing", current: 0, total: 1, percentage: 0 });
+    reportProgress({ phase: "parsing", current: 0, total: 1, percentage: 0 });
 
     let parsed: TRaw;
     try {
@@ -127,10 +139,10 @@ export class ImportPipeline {
       return this.emptyResult(errors, warnings, startTime);
     }
 
-    this.reportProgress({ phase: "parsing", current: 1, total: 1, percentage: 100 });
+    reportProgress({ phase: "parsing", current: 1, total: 1, percentage: 100 });
 
     // --- Validate input ---
-    this.reportProgress({ phase: "validating", current: 0, total: 1, percentage: 0 });
+    reportProgress({ phase: "validating", current: 0, total: 1, percentage: 0 });
     const validation = importer.validate(parsed);
     if (!validation.valid) {
       for (const e of validation.errors) {
@@ -143,7 +155,7 @@ export class ImportPipeline {
     for (const w of validation.warnings) {
       warnings.push({ message: w });
     }
-    this.reportProgress({ phase: "validating", current: 1, total: 1, percentage: 100 });
+    reportProgress({ phase: "validating", current: 1, total: 1, percentage: 100 });
 
     // --- Import raw data ---
     let result: ImportResult;
@@ -178,7 +190,7 @@ export class ImportPipeline {
         nodes = await stage.run(nodes, this.options);
 
         if (stage.name === "deduplication") {
-          this.reportProgress({
+          reportProgress({
             phase: "deduplicating",
             current: nodes.length,
             total: before,
@@ -201,7 +213,7 @@ export class ImportPipeline {
     // --- Batch processing ---
     const finalNodes = await this.processBatches(nodes, importOptions);
 
-    this.reportProgress({
+    reportProgress({
       phase: "importing",
       current: finalNodes.length,
       total: finalNodes.length,

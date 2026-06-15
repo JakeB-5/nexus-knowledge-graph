@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Scheduler } from '../scheduler.js';
-import { TaskStatus } from '../types.js';
 
 describe('Scheduler', () => {
   let scheduler: Scheduler;
@@ -132,8 +131,7 @@ describe('Scheduler', () => {
   describe('error handling', () => {
     it('handles task errors without crashing', async () => {
       const handler = vi.fn().mockRejectedValue(new Error('Task failed'));
-      const runAt = new Date(Date.now() + 100);
-      const id = scheduler.scheduleAt('failing', runAt, handler);
+      scheduler.scheduleAt('failing', new Date(Date.now() + 100), handler);
       scheduler.start();
 
       await vi.advanceTimersByTimeAsync(300);
@@ -143,8 +141,7 @@ describe('Scheduler', () => {
 
     it('records error count', async () => {
       const handler = vi.fn().mockRejectedValue(new Error('oops'));
-      const runAt = new Date(Date.now() + 100);
-      const id = scheduler.scheduleAfter('failing-cron', 100, handler);
+      scheduler.scheduleAfter('failing-cron', 100, handler);
       scheduler.start();
 
       await vi.advanceTimersByTimeAsync(300);

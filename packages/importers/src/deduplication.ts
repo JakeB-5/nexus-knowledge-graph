@@ -150,16 +150,31 @@ export class Deduplicator {
     return { unique, duplicates, mergedCount: duplicates.length };
   }
 
-  // Content hash deduplication
-  private deduplicateByContentHash(nodes: CreateNode[]): DeduplicationResult {
+  // Content hash deduplication.
+  // When includeTitleInHash=true (used by combined strategy), the hash covers
+  // title+content so only nodes that are identical in both fields are matched —
+  // this prevents false positives when unrelated nodes share short content.
+  // When false (standalone content_hash strategy), only content is hashed so
+  // nodes with the same body but different titles are detected as duplicates.
+  private deduplicateByContentHash(
+    nodes: CreateNode[],
+    includeTitleInHash = false,
+  ): DeduplicationResult {
     const seen = new Map<string, CreateNode>();
     const unique: CreateNode[] = [];
     const duplicates: DeduplicationResult["duplicates"] = [];
 
     for (const node of nodes) {
-      const hashKey = contentHash(
-        normalizeForComparison(`${node.title} ${node.content ?? ""}`),
-      );
+      const normalizedContent = normalizeForComparison(node.content ?? "");
+      // Skip nodes with no meaningful content to avoid false positives.
+      if (!normalizedContent) {
+        unique.push(node);
+        continue;
+      }
+      const hashInput = includeTitleInHash
+        ? normalizeForComparison(`${node.title} ${node.content ?? ""}`)
+        : normalizedContent;
+      const hashKey = contentHash(hashInput);
       const existing = seen.get(hashKey);
 
       if (existing) {
@@ -182,8 +197,9 @@ export class Deduplicator {
     // Pass 1: exact title
     const pass1 = this.deduplicateByExactTitle(nodes);
 
-    // Pass 2: content hash on the already-deduped set
-    const pass2 = this.deduplicateByContentHash(pass1.unique);
+    // Pass 2: content hash on the already-deduped set.
+    // Include title in hash to avoid false positives from shared short content.
+    const pass2 = this.deduplicateByContentHash(pass1.unique, true);
 
     // Pass 3: fuzzy title (only on remaining)
     const pass3 = this.deduplicateByFuzzyTitle(pass2.unique);

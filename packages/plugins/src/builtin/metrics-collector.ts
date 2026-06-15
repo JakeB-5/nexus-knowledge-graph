@@ -46,7 +46,7 @@ function approximateClusteringCoefficient(
   let triangles = 0;
   let connectedTriples = 0;
 
-  for (const [node, neighbors] of adjacency) {
+  for (const [, neighbors] of adjacency) {
     const neighborList = Array.from(neighbors);
     const degree = neighborList.length;
     connectedTriples += degree * (degree - 1);

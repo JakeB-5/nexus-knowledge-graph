@@ -543,7 +543,7 @@ export class InteractionManager {
   private _onTouchstart(e: TouchEvent): void {
     e.preventDefault();
     if (e.touches.length === 1) {
-      const p = this._touchPoint(e.touches[0]);
+      const p = this._touchPoint(e.touches[0]!);
       const world = this._camera.screenToWorld(p.x, p.y);
       const nodeId = this._hitTestNode(world.x, world.y);
       if (nodeId) {
@@ -560,8 +560,8 @@ export class InteractionManager {
     } else if (e.touches.length === 2) {
       this._drag.active = false;
       this._pan.active = false;
-      const dist = this._touchDistance(e.touches[0], e.touches[1]);
-      const mid = this._touchMid(e.touches[0], e.touches[1]);
+      const dist = this._touchDistance(e.touches[0]!, e.touches[1]!);
+      const mid = this._touchMid(e.touches[0]!, e.touches[1]!);
       this._pinch = { active: true, lastDistance: dist, lastMidX: mid.x, lastMidY: mid.y };
     }
   }
@@ -569,7 +569,7 @@ export class InteractionManager {
   private _onTouchmove(e: TouchEvent): void {
     e.preventDefault();
     if (e.touches.length === 1 && !this._pinch.active) {
-      const p = this._touchPoint(e.touches[0]);
+      const p = this._touchPoint(e.touches[0]!);
       if (this._drag.active && this._drag.nodeId) {
         this._drag.hasMoved = true;
         const world = this._camera.screenToWorld(p.x, p.y);
@@ -587,8 +587,8 @@ export class InteractionManager {
         this._pan.lastY = p.y;
       }
     } else if (e.touches.length === 2 && this._pinch.active) {
-      const dist = this._touchDistance(e.touches[0], e.touches[1]);
-      const mid = this._touchMid(e.touches[0], e.touches[1]);
+      const dist = this._touchDistance(e.touches[0]!, e.touches[1]!);
+      const mid = this._touchMid(e.touches[0]!, e.touches[1]!);
       const factor = dist / this._pinch.lastDistance;
       this._camera.zoomAt(factor, mid.x, mid.y);
       // Pan by mid point delta
@@ -617,7 +617,7 @@ export class InteractionManager {
       this._pan.active = false;
     } else if (e.touches.length === 1) {
       this._pinch.active = false;
-      const p = this._touchPoint(e.touches[0]);
+      const p = this._touchPoint(e.touches[0]!);
       this._pan = { active: true, lastX: p.x, lastY: p.y };
     }
   }

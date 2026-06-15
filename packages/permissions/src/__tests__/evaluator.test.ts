@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { PermissionEvaluator } from "../evaluator.js";
 import { RBAC } from "../rbac.js";
 import { ACL } from "../acl.js";

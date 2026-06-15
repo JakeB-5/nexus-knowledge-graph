@@ -91,7 +91,7 @@ export class ReportGenerator {
 
   private buildOverview(
     input: ReportInput,
-    graphMetrics: GraphMetrics,
+    _graphMetrics: GraphMetrics,
     startTime: number,
     endTime: number
   ): OverviewSection {

@@ -5,12 +5,10 @@
 import { gunzipSync } from "zlib";
 import { randomUUID } from "crypto";
 import type {
-  BackupEdge,
   BackupMetadata,
   BackupNode,
   BackupPayload,
   BackupProgress,
-  BackupUser,
   RestoreOptions,
 } from "./types.js";
 import { BackupFormat } from "./types.js";

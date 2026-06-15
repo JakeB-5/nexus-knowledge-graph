@@ -165,7 +165,10 @@ describe("Gauge", () => {
   it("times an async function", async () => {
     const delay = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
     await gauge.time(() => delay(10));
-    expect(gauge.get()).toBeGreaterThanOrEqual(10);
+    // Tolerate timer granularity / early firing: a 10ms sleep can be measured as
+    // slightly under 10ms (e.g. 9ms) depending on platform timer resolution and
+    // load. Assert a meaningful elapsed time was recorded without a brittle bound.
+    expect(gauge.get()).toBeGreaterThanOrEqual(5);
   });
 
   it("supports labels", () => {

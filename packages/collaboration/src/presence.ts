@@ -193,14 +193,22 @@ export class PresenceManager {
     return hist.slice(-limit);
   }
 
-  // Get who was present at a given time
+  // Get who was present at a given time.
+  // A user is considered present at `timestamp` if they joined at or before it
+  // and left strictly after it (i.e. leave events at the same instant do not
+  // retroactively remove presence at that instant).
   getHistoryAtTime(documentId: string, timestamp: Date): string[] {
     const hist = this.history.get(documentId) ?? [];
     const active = new Set<string>();
     for (const entry of hist) {
       if (entry.timestamp > timestamp) break;
-      if (entry.action === 'joined') active.add(entry.userId);
-      else if (entry.action === 'left') active.delete(entry.userId);
+      if (entry.action === 'joined') {
+        active.add(entry.userId);
+      } else if (entry.action === 'left' && entry.timestamp < timestamp) {
+        // Only remove if the user left strictly before the query time;
+        // leaving at the same millisecond means they were still present then.
+        active.delete(entry.userId);
+      }
     }
     return [...active];
   }

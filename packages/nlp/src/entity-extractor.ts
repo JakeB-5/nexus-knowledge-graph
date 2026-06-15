@@ -175,7 +175,6 @@ export class EntityExtractor {
       if (this.isCovered(start, end, covered)) continue;
 
       // Skip common sentence starters when at start of sentence
-      const prevChar = text[start - 1] ?? "";
       const isAfterSentenceEnd = /[.!?]\s*$/.test(text.slice(0, start));
       if (isAfterSentenceEnd && SENTENCE_STARTERS.has(name.split(" ")[0]!)) continue;
 

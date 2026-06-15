@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { Graph } from "../graph.js";
 import { betweennessCentrality, topKByBetweenness } from "../algorithms/betweenness.js";
 import { closenessCentrality, harmonicClosenessCentrality, topKByCloseness } from "../algorithms/closeness.js";

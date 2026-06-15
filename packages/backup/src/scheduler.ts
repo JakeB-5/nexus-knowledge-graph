@@ -9,7 +9,6 @@ import type {
   BackupSchedule,
   RetentionPolicy,
 } from "./types.js";
-import { BackupStatus } from "./types.js";
 
 export interface SchedulerCallbacks {
   /** Called when a backup completes successfully */

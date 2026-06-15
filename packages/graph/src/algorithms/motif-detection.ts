@@ -75,7 +75,6 @@ export function countTriangles(graph: Graph): TriangleResult {
   const clusteringCoefficients = new Map<string, number>();
   for (const v of nodes) {
     const deg = neighborSets.get(v)!.size;
-    const tri = nodeTriangles.get(v)! * 3; // before division
     const maxPossible = deg * (deg - 1);
     clusteringCoefficients.set(v, maxPossible > 0 ? (2 * nodeTriangles.get(v)! * 3) / (deg * (deg - 1)) : 0);
   }

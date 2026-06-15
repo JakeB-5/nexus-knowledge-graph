@@ -1,4 +1,3 @@
-import { createRequire } from "module";
 import { readFile, readdir, stat, watch } from "fs/promises";
 import { join, resolve } from "path";
 import type { Plugin, PluginManifest, PluginFactory } from "./types.js";

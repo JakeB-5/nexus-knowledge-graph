@@ -1,6 +1,6 @@
 // Logger package tests
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { Logger, createLogger } from '../logger.js';
 import { LogLevel } from '../types.js';
 import { MemoryTransport } from '../transports/memory.js';

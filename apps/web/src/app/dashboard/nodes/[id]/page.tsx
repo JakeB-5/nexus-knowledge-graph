@@ -129,7 +129,7 @@ function GraphPreview({ connections }: { connections: Connection[] }) {
 const TABS = ["Content", "Connections", "History", "Settings"] as const;
 type Tab = (typeof TABS)[number];
 
-export default function NodeDetailPage(_props: { params: { id: string } }) {
+export default function NodeDetailPage() {
   const [activeTab, setActiveTab] = useState<Tab>("Content");
   const [editing, setEditing] = useState(false);
   const [content, setContent] = useState(MOCK_NODE.content);

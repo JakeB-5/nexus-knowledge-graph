@@ -27,7 +27,6 @@ export interface AllPairsResult {
  */
 export function floydWarshall(graph: Graph): AllPairsResult {
   const nodes = graph.getAllNodes().map((n) => n.id);
-  const n = nodes.length;
 
   // Initialize distance matrix
   const dist = new Map<string, Map<string, number>>();
@@ -64,7 +63,7 @@ export function floydWarshall(graph: Graph): AllPairsResult {
           (dist.get(k)!.get(v) ?? Infinity);
         if (throughK < (dist.get(u)!.get(v) ?? Infinity)) {
           dist.get(u)!.set(v, throughK);
-          next.get(u)!.set(v, next.get(u)!.get(k));
+          next.get(u)!.set(v, next.get(u)!.get(k) ?? null);
         }
       }
     }
@@ -235,7 +234,10 @@ export function bidirectionalBFS(
 
   let meetingNode: string | null = null;
 
-  while (fFrontier.length > 0 || bFrontier.length > 0) {
+  // Both frontiers must be non-empty to keep searching: if either side is
+  // exhausted before the frontiers meet, no path exists (avoids spinning on an
+  // empty frontier, which the `<=` branch would otherwise expand forever).
+  while (fFrontier.length > 0 && bFrontier.length > 0) {
     // Expand the smaller frontier
     if (fFrontier.length <= bFrontier.length) {
       const nextFrontier: string[] = [];

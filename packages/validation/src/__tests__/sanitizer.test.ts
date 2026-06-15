@@ -96,7 +96,8 @@ describe("truncate", () => {
   });
 
   it("uses custom suffix", () => {
-    expect(truncate(7, "…")("hello world")).toBe("hello h…");
+    // maxLength 7 with a 1-char suffix keeps the first 6 chars ("hello ") + "…"
+    expect(truncate(7, "…")("hello world")).toBe("hello …");
   });
 });
 

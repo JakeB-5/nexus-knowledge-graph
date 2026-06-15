@@ -57,12 +57,12 @@ describe('ConditionBuilder', () => {
     });
 
     it('endsWith adds % prefix to value', () => {
-      const { sql, params } = compileConditions(new ConditionBuilder().endsWith('name', 'graph').build(), []);
+      const { params } = compileConditions(new ConditionBuilder().endsWith('name', 'graph').build(), []);
       expect(params).toContain('%graph');
     });
 
     it('contains wraps value in %', () => {
-      const { sql, params } = compileConditions(new ConditionBuilder().contains('name', 'nexus').build(), []);
+      const { params } = compileConditions(new ConditionBuilder().contains('name', 'nexus').build(), []);
       expect(params).toContain('%nexus%');
     });
   });

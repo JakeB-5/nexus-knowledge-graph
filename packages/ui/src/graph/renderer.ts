@@ -5,7 +5,6 @@ import type {
   VisualEdge,
   RenderOptions,
   BoundingBox,
-  Point,
 } from './types.js';
 import type { GraphTheme, NodeTypeStyle, EdgeTypeStyle } from './types.js';
 import { Camera } from './camera.js';
@@ -37,7 +36,7 @@ class FPSCounter {
   tick(now: number): void {
     this._frames.push(now);
     const cutoff = now - 1000;
-    while (this._frames.length > 0 && this._frames[0] < cutoff) {
+    while (this._frames.length > 0 && this._frames[0]! < cutoff) {
       this._frames.shift();
     }
     this._fps = this._frames.length;

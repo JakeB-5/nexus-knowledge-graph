@@ -1,7 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Route } from 'next';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{ href: Route<string>; label: string; icon: string }> = [
   { href: '/visualize', label: 'Overview', icon: '◈' },
   { href: '/visualize/graph-explorer', label: 'Graph Explorer', icon: '⬡' },
   { href: '/visualize/analytics-dashboard', label: 'Analytics', icon: '▣' },

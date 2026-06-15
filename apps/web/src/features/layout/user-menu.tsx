@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
 interface UserMenuProps {
   userName?: string;
@@ -127,7 +128,7 @@ export function UserMenu({
                   </div>
                 );
                 return item.href ? (
-                  <Link key={item.label} href={item.href} onClick={() => setOpen(false)}>
+                  <Link key={item.label} href={item.href as Route<string>} onClick={() => setOpen(false)}>
                     {inner}
                   </Link>
                 ) : (

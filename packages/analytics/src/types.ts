@@ -8,16 +8,19 @@ export interface MetricPoint {
 
 export type TimeSeriesData = MetricPoint[];
 
-export enum AggregationType {
-  Sum = "sum",
-  Avg = "avg",
-  Min = "min",
-  Max = "max",
-  Count = "count",
-  P50 = "p50",
-  P95 = "p95",
-  P99 = "p99",
-}
+// String-literal union so call sites can pass bare strings (e.g. "avg", "sum")
+// without having to reference the enum namespace. All previous enum members map
+// 1:1 to their string values, so existing AggregationType.Avg references still
+// compile (they just become the string "avg").
+export type AggregationType =
+  | "sum"
+  | "avg"
+  | "min"
+  | "max"
+  | "count"
+  | "p50"
+  | "p95"
+  | "p99";
 
 export interface MetricQuery {
   name: string;

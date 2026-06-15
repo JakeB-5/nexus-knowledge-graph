@@ -171,6 +171,7 @@ export class ImageProcessor {
       }
 
       const marker = data[offset + 1];
+      if (marker === undefined) break;
       // SOF markers: C0..C3, C5..C7, C9..CB, CD..CF
       const isSOF =
         (marker >= 0xc0 && marker <= 0xc3) ||
@@ -185,7 +186,8 @@ export class ImageProcessor {
         return { width, height };
       }
 
-      // Skip this segment
+      // Skip this segment. The 2-byte length field counts itself + the payload
+      // but NOT the 2 marker bytes, so the next marker is at marker(2) + segLen.
       const segLen = data.readUInt16BE(offset + 2);
       offset += 2 + segLen;
     }

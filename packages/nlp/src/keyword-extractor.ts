@@ -47,6 +47,7 @@ export class RakeExtractor {
     const scores = this.scorePhrasesRAKE(candidates);
 
     return Array.from(scores.entries())
+      .filter(([, score]) => score > 0) // exclude phrases where no word passed minFrequency
       .map(([word, score]) => ({ word, score }))
       .sort((a, b) => b.score - a.score)
       .slice(0, this.maxKeywords);

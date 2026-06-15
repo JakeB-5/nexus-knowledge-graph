@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   randomToken, randomTokenBase64Url, randomTokenUrlSafe, randomTokenBase62,
   generateApiKey, verifyApiKey,

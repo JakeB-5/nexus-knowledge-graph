@@ -1,5 +1,5 @@
 // I18n class - main internationalization engine
-import { getCardinalRule, getPluralCategory } from './plural-rules.js';
+import { getPluralCategory } from './plural-rules.js';
 import { NumberFormatter, DateFormatter, CurrencyFormatter, RelativeTimeFormatter } from './formatters.js';
 import type {
   Locale,
@@ -15,11 +15,11 @@ import type {
   NumberFormatOptions,
 } from './types.js';
 
-function isPluralMap(v: TranslationValue): v is TranslationPluralMap {
+function isPluralMap(v: TranslationValue | undefined): v is TranslationPluralMap {
   return typeof v === 'object' && v !== null && !Array.isArray(v) && 'other' in v;
 }
 
-function isTranslationMap(v: TranslationValue): v is TranslationMap {
+function isTranslationMap(v: TranslationValue | undefined): v is TranslationMap {
   return typeof v === 'object' && v !== null && !Array.isArray(v) && !('other' in v);
 }
 
@@ -181,7 +181,9 @@ export class I18n {
 
     for (const part of parts) {
       if (isTranslationMap(current)) {
-        const next = current[part];
+        // `current` is a map here; cast resolves the union index and breaks
+        // the self-referential inference of `current`.
+        const next: TranslationValue | undefined = (current as TranslationMap)[part];
         if (next === undefined) return undefined;
         current = next;
       } else {

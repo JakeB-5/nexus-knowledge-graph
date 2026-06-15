@@ -121,7 +121,7 @@ describe('BranchManager', () => {
 
   describe('getBranchLog', () => {
     it('returns version history for a branch', () => {
-      const v = seedMainVersion();
+      seedMainVersion();
       store.createVersion({ entityId: 'e1', data: { v: 2 }, author: 'a', message: 'v2', branchName: 'main' });
       const log = manager.getBranchLog('e1', 'main');
       expect(log.totalCommits).toBe(2);

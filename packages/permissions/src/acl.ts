@@ -1,6 +1,6 @@
 // Access Control List (ACL) implementation with per-resource entries
 
-import { ACLEntry, Permission, ResourceType, Role } from "./types.js";
+import { ACLEntry, Permission, ResourceType } from "./types.js";
 import { RBAC } from "./rbac.js";
 
 export interface ACLCheckResult {

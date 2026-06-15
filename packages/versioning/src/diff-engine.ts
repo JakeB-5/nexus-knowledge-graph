@@ -219,6 +219,9 @@ export class DiffEngine {
       }
     }
 
+    // A field is a conflict only when BOTH sides changed it to diverging values
+    // (computed above). A field changed by only one side is not a conflict in
+    // 3-way merge semantics — it is applied cleanly — so it must not be escalated.
     return { ourChanges, theirChanges, conflicts, autoResolvable };
   }
 

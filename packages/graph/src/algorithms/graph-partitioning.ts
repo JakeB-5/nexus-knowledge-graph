@@ -294,7 +294,7 @@ export function partitionQuality(
   modularity: number;
   conductance: number;
 } {
-  const { nodePartition, partitions } = partition;
+  const { partitions } = partition;
   const totalEdges = graph.getAllNodes()
     .flatMap((n) => graph.getEdgesForNode(n.id).filter((e) => e.source === n.id))
     .reduce((s, e) => s + e.weight, 0);

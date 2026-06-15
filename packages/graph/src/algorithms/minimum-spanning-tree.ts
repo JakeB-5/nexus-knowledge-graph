@@ -4,7 +4,8 @@
  * - Prim's algorithm (Priority Queue based)
  * Treats the graph as an undirected weighted graph.
  */
-import type { Graph, GraphEdge } from "../graph.js";
+import type { Graph } from "../graph.js";
+import type { GraphEdge } from "../types.js";
 import { UnionFind } from "../data-structures/union-find.js";
 import { PriorityQueue } from "../data-structures/priority-queue.js";
 

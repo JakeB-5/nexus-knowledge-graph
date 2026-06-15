@@ -71,7 +71,7 @@ describe("sortBy", () => {
   it("does not mutate original array", () => {
     const items = [{ n: 2 }, { n: 1 }];
     sortBy(items, (i) => i.n);
-    expect(items[0].n).toBe(2);
+    expect(items[0]!.n).toBe(2);
   });
 
   it("sorts strings", () => {
@@ -102,7 +102,7 @@ describe("uniqueBy", () => {
 
   it("keeps first occurrence", () => {
     const items = [{ id: 1, name: "first" }, { id: 1, name: "second" }];
-    expect(uniqueBy(items, (i) => i.id)[0].name).toBe("first");
+    expect(uniqueBy(items, (i) => i.id)[0]!.name).toBe("first");
   });
 });
 

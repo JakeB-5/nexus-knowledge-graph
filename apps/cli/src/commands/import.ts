@@ -4,6 +4,7 @@ import ora from "ora";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, extname, basename } from "node:path";
 import { NexusClient } from "@nexus/sdk";
+import type { NodeType } from "@nexus/shared";
 import { getApiUrl, getToken } from "../config.js";
 
 function getClient(): NexusClient {
@@ -110,7 +111,7 @@ importCommands
         const content = readFileSync(file, "utf-8");
         const { frontmatter, body } = parseMarkdownFrontmatter(content);
         const title = frontmatter["title"] ?? extractMarkdownTitle(body, file);
-        const nodeType = frontmatter["type"] ?? opts.type;
+        const nodeType = (frontmatter["type"] ?? opts.type) as NodeType;
 
         if (opts.verbose) {
           spinner.stop();
@@ -211,7 +212,7 @@ importCommands
         if (!opts.dryRun) {
           await client.createNode({
             title,
-            type: opts.type,
+            type: opts.type as NodeType,
             content,
             ownerId: "00000000-0000-0000-0000-000000000000",
             metadata: record,
@@ -289,7 +290,7 @@ importCommands
         if (!opts.dryRun) {
           await client.createNode({
             title,
-            type: opts.type,
+            type: opts.type as NodeType,
             content,
             ownerId: "00000000-0000-0000-0000-000000000000",
             metadata: Object.fromEntries(

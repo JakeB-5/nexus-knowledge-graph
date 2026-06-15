@@ -1,7 +1,7 @@
 import { Graph, bfs, dfs, shortestPath, pageRank, communityDetection } from "@nexus/graph";
 import { NexusError } from "@nexus/shared";
 import type { GraphQLContext } from "../../context.js";
-import type { DbNode, DbEdge } from "../../dataloaders.js";
+import type { DbNode } from "../../dataloaders.js";
 import { nodes, edges } from "@nexus/db";
 
 // ─── Graph Builder ────────────────────────────────────────────────────────────
@@ -152,7 +152,7 @@ export const graphQueryResolvers = {
     );
 
     return scored
-      .map(([id, score], index) => ({
+      .map(([_id, score], index) => ({
         node: rankedNodes[index],
         score,
         rank: index + 1,
@@ -164,13 +164,12 @@ export const graphQueryResolvers = {
 
   communities: async (
     _: unknown,
-    args: { resolution?: number },
+    __: unknown,
     ctx: GraphQLContext,
   ) => {
     const graph = await buildGraph(ctx);
-    const detected = communityDetection(graph, {
-      resolution: args.resolution ?? 1.0,
-    });
+    // communityDetection takes optional maxIterations (number), not a config object
+    const detected = communityDetection(graph);
 
     return Promise.all(
       detected.map(async (community) => {

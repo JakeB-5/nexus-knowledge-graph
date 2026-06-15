@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { RGA, createTextRGA, rgaInsertString, rgaIdToString } from "../rga.js";
-import type { RGAId } from "../types.js";
 
 // ── Basic operations ───────────────────────────────────────────────────────
 

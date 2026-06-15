@@ -1,6 +1,6 @@
 // NotificationService tests
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { NotificationService } from '../notification-service.js';
 import { InMemoryNotificationStore } from '../store.js';
 import { NotificationType } from '../types.js';

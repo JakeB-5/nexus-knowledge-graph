@@ -70,7 +70,6 @@ describe('Calendar', () => {
     it('next business day from Friday is Monday', () => {
       const fri = new Date('2024-01-05T12:00:00Z'); // Friday
       const next = cal.nextBusinessDay(fri);
-      const mon = new Date('2024-01-08T12:00:00Z');
       expect(next.getUTCDay()).toBe(1); // Monday
     });
 

@@ -81,6 +81,16 @@ export class NexusClient {
     return this.get(`/api/nodes/${nodeId}/edges${query}`);
   }
 
+  async listEdges(params?: {
+    limit?: number;
+    page?: number;
+  }): Promise<{ items: Edge[]; total: number; page: number; limit: number; totalPages: number }> {
+    const query = new URLSearchParams();
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.limit) query.set("limit", String(params.limit));
+    return this.get(`/api/edges?${query.toString()}`);
+  }
+
   // --- Graph ---
 
   async traverse(

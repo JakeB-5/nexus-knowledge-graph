@@ -221,6 +221,7 @@ describe("ACL", () => {
         entries: data.entries.map((e) => ({
           ...e,
           grantedAt: e.grantedAt.toISOString(),
+          expiresAt: e.expiresAt?.toISOString(),
         })),
       });
       expect(acl2.check("user1", "resource1", Permission.Read).granted).toBe(true);

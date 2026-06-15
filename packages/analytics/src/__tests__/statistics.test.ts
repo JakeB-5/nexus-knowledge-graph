@@ -305,8 +305,10 @@ describe("chiSquare", () => {
     expect(chiSquare([10, 20], [20, 10])).toBeGreaterThan(0);
   });
 
-  it("skips buckets where expected is 0", () => {
-    expect(chiSquare([5, 0], [0, 5])).toBe(0); // observed non-zero but expected is 0: skip
+  it("skips expected=0 buckets but still counts observed=0 buckets", () => {
+    // bucket 0 (exp=0) is skipped to avoid division by zero;
+    // bucket 1 contributes (0 - 5)^2 / 5 = 5.
+    expect(chiSquare([5, 0], [0, 5])).toBe(5);
   });
 });
 

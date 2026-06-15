@@ -291,7 +291,8 @@ class ExpressionParser {
     while (this.peek().type === 'dot' || this.peek().type === 'lbracket') {
       if (this.peek().type === 'dot') {
         this.consume();
-        if (this.peek().type === 'identifier') {
+        // Accept identifier or numeric index (e.g. $.arr.0)
+        if (this.peek().type === 'identifier' || this.peek().type === 'number') {
           parts.push(this.consume().value);
         }
       } else {
