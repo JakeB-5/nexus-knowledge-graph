@@ -102,8 +102,8 @@ describe('MergeEngine', () => {
       expect(result.success).toBe(false);
       expect(result.conflicts).toHaveLength(1);
       expect(result.conflicts[0]!.field).toBe('title');
-      expect(result.conflicts[0]!.ourValue).toBe('Their Title');
-      expect(result.conflicts[0]!.theirValue).toBe('Our Title');
+      expect(result.conflicts[0]!.ourValue).toBe('Our Title');
+      expect(result.conflicts[0]!.theirValue).toBe('Their Title');
     });
 
     it('no conflict when both sides make the identical change', () => {
@@ -181,8 +181,8 @@ describe('MergeEngine', () => {
       const mergeResult = engine.merge(base, ours, theirs, MergeStrategy.FieldLevel);
       const resolved = engine.autoResolveConflicts(mergeResult, MergeStrategy.Ours);
       expect(resolved.success).toBe(true);
-      // ours.x = theirs = 2 (theirs is passed as ours in merge call perspective)
-      expect(typeof resolved.mergedData['x']).toBe('number');
+      // Ours strategy picks our local value: ours.x = 1.
+      expect(resolved.mergedData['x']).toBe(1);
     });
 
     it('auto-resolves with Theirs strategy', () => {

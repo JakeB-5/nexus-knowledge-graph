@@ -186,10 +186,10 @@ export class ImageProcessor {
         return { width, height };
       }
 
-      // Skip this segment: the 2-byte length field includes itself, so advance
-      // by marker(2) + segLen (which already counts the length field's 2 bytes)
+      // Skip this segment. The 2-byte length field counts itself + the payload
+      // but NOT the 2 marker bytes, so the next marker is at marker(2) + segLen.
       const segLen = data.readUInt16BE(offset + 2);
-      offset += segLen;
+      offset += 2 + segLen;
     }
 
     throw new Error('JPEG: SOF marker not found');

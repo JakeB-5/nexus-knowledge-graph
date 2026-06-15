@@ -229,8 +229,12 @@ export class BackupDiff {
 
       for (const e of inc.addedEdges) addedEdges.set(e.id, e);
       for (const id of inc.removedEdgeIds) {
-        removedEdgeIds.add(id);
-        addedEdges.delete(id);
+        // If we had added this edge in a prior incremental, collapse to no-op
+        if (addedEdges.has(id)) {
+          addedEdges.delete(id);
+        } else {
+          removedEdgeIds.add(id);
+        }
         modifiedEdges.delete(id);
       }
       for (const e of inc.modifiedEdges) {
@@ -240,8 +244,12 @@ export class BackupDiff {
 
       for (const u of inc.addedUsers) addedUsers.set(u.id, u);
       for (const id of inc.removedUserIds) {
-        removedUserIds.add(id);
-        addedUsers.delete(id);
+        // If we had added this user in a prior incremental, collapse to no-op
+        if (addedUsers.has(id)) {
+          addedUsers.delete(id);
+        } else {
+          removedUserIds.add(id);
+        }
         modifiedUsers.delete(id);
       }
       for (const u of inc.modifiedUsers) {

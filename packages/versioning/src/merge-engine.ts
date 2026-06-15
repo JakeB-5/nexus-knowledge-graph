@@ -216,10 +216,9 @@ export class MergeEngine {
     const { ourChanges, theirChanges, conflicts: conflictFields } =
       diffEngine.threeWayDiff(base.data, ours.data, theirs.data);
 
-    // `conflictFields` from threeWayDiff may include theirs-only fields for
-    // reporting purposes. For actually merging data we must only skip the true
-    // both-sides conflicts (intersection with diverging values); theirs-only
-    // changes still need to be applied to avoid silent data loss.
+    // `conflictFields` holds the true both-sides conflicts (intersection with
+    // diverging values). For merging data we skip those and apply every
+    // one-sided change to avoid silent data loss.
     const ourChangedFields = new Set(ourChanges.map(c => c.field));
     const theirChangeMap = new Map(theirChanges.map(c => [c.field, c]));
     const mergeSkipFields = new Set<string>();
@@ -247,15 +246,15 @@ export class MergeEngine {
       }
     }
 
-    // Build conflict objects. From the merge result's perspective, the
-    // incoming (theirs) version is surfaced as `ourValue` and the local (ours)
-    // version as `theirValue`, so the data sources are passed swapped here.
+    // Build conflict objects. `ourValue` reflects our (local) data and
+    // `theirValue` the incoming (theirs) data, consistent with detectConflicts'
+    // parameter order and with autoResolveConflicts(Ours/Theirs).
     const conflicts = this.detectConflicts(
       ourChanges,
       theirChanges,
       base.data,
-      theirs.data,
       ours.data,
+      theirs.data,
     );
 
     const resolvedFields = [

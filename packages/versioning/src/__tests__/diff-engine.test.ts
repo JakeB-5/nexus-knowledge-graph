@@ -174,7 +174,10 @@ describe('DiffEngine', () => {
       const theirs = { title: 'Same Change', count: 1 };
       const result = engine.threeWayDiff(base, ours, theirs);
       expect(result.autoResolvable).toContain('title');
-      expect(result.conflicts).toContain('count');
+      // `count` is changed only by theirs (ours == base), so it is a clean
+      // theirs-only change, not a conflict.
+      expect(result.conflicts).not.toContain('count');
+      expect(result.theirChanges.map(c => c.field)).toContain('count');
     });
 
     it('non-conflicting changes appear only in one side', () => {

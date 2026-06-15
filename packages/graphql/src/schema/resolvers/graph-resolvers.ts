@@ -164,7 +164,7 @@ export const graphQueryResolvers = {
 
   communities: async (
     _: unknown,
-    _args: { resolution?: number },
+    __: unknown,
     ctx: GraphQLContext,
   ) => {
     const graph = await buildGraph(ctx);
