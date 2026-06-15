@@ -31,7 +31,18 @@ export class ORSet<T> {
   private tags: Map<string, Set<string>>;
   /** Map from serialised element → original value */
   private _valueMap: Map<string, T>;
-  /** Add-tags that have been observed-and-removed (causal tombstones). */
+  /**
+   * Add-tags that have been observed-and-removed (causal tombstones).
+   *
+   * KNOWN LIMITATION: this set grows monotonically — tombstones are never
+   * collected, so the document state and every serialised sync payload grow with
+   * the total number of removes over the document's lifetime. Tombstones are
+   * required for convergence and must not be dropped naively: doing so would let
+   * a concurrent re-add of the same tag resurrect a removed element. A safe GC
+   * requires causal stability — only drop a tombstone once every replica is known
+   * to have observed it (e.g. keyed on the per-peer lastAckedVersion already
+   * tracked by SyncProtocol). Deferred until that bookkeeping is wired through.
+   */
   private removedTags: Set<string>;
   private readonly nodeId: NodeId;
 
