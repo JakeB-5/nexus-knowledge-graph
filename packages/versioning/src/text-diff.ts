@@ -22,9 +22,6 @@ function myersEditScript(a: string[], b: string[]): MyersEdit[] {
   const trace: Map<number, number>[] = [];
 
   for (let d = 0; d <= max; d++) {
-    const snapshot = new Map(v);
-    trace.push(snapshot);
-
     for (let k = -d; k <= d; k += 2) {
       let x: number;
       const vkm1 = v.get(k - 1) ?? -1;
@@ -46,9 +43,17 @@ function myersEditScript(a: string[], b: string[]): MyersEdit[] {
       v.set(k, x);
 
       if (x >= n && y >= m) {
+        // Snapshot the furthest-reaching state for this final round so the
+        // backtrack can reconstruct the edit path starting from depth d.
+        trace.push(new Map(v));
         return backtrack(trace, a, b, d);
       }
     }
+
+    // Snapshot v after completing round d. trace[d] therefore holds the
+    // furthest-reaching paths achievable with exactly d edits, which is what
+    // backtrack relies on to step back one diagonal per iteration.
+    trace.push(new Map(v));
   }
 
   return [];
@@ -58,12 +63,13 @@ function backtrack(
   trace: Map<number, number>[],
   a: string[],
   b: string[],
+  depth: number,
 ): MyersEdit[] {
   const edits: MyersEdit[] = [];
   let x = a.length;
   let y = b.length;
 
-  for (let d = trace.length - 1; d >= 0; d--) {
+  for (let d = depth; d >= 0; d--) {
     const v = trace[d]!;
     const k = x - y;
 
@@ -80,26 +86,23 @@ function backtrack(
     const prevX = v.get(prevK) ?? 0;
     const prevY = prevX - prevK;
 
-    while (x > prevX + 1 && y > prevY + 1) {
-      edits.unshift({ type: 'equal', text: a[x - 1]! });
-      x--;
-      y--;
-    }
-
-    if (d > 0) {
-      if (x === prevX + 1) {
-        edits.unshift({ type: 'delete', text: a[x - 1]! });
-        x--;
-      } else {
-        edits.unshift({ type: 'insert', text: b[y - 1]! });
-        y--;
-      }
-    }
-
+    // Walk back along the diagonal "snake" of equal elements.
     while (x > prevX && y > prevY) {
       edits.unshift({ type: 'equal', text: a[x - 1]! });
       x--;
       y--;
+    }
+
+    // The single non-diagonal step taken to reach this depth: a deletion if it
+    // advanced x, an insertion if it advanced y.
+    if (d > 0) {
+      if (x === prevX) {
+        edits.unshift({ type: 'insert', text: b[y - 1]! });
+        y--;
+      } else {
+        edits.unshift({ type: 'delete', text: a[x - 1]! });
+        x--;
+      }
     }
   }
 
@@ -241,17 +244,24 @@ export class TextDiff {
     let offset = 0;
 
     for (const hunk of patch.hunks) {
-      const start = hunk.oldStart - 1 + offset;
-      const deletions: string[] = [];
-      const insertions: string[] = [];
+      // Position within `result` for the hunk's first old line, adjusted for
+      // edits applied by earlier hunks.
+      let pos = hunk.oldStart - 1 + offset;
 
       for (const line of hunk.lines) {
-        if (line.type === 'delete') deletions.push(line.content);
-        else if (line.type === 'insert') insertions.push(line.content);
+        if (line.type === 'equal') {
+          // Context line: advance past it, leaving it unchanged.
+          pos++;
+        } else if (line.type === 'delete') {
+          result.splice(pos, 1);
+          offset--;
+        } else {
+          // Insertion: add the new line at the current position.
+          result.splice(pos, 0, line.content);
+          pos++;
+          offset++;
+        }
       }
-
-      result.splice(start, deletions.length, ...insertions);
-      offset += insertions.length - deletions.length;
     }
 
     return result.join('\n');

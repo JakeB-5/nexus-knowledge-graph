@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { StateMachine, createMachine } from "../state-machine.js";
-import type { StateMachineDefinition, BaseEvent } from "../types.js";
+import type { StateMachineDefinition, StateDefinition, BaseEvent } from "../types.js";
 
 interface TrafficContext {
   count: number;
@@ -100,7 +100,7 @@ describe("StateMachine", () => {
     it("entry actions run on state entry", () => {
       const def: StateMachineDefinition<TrafficContext, TrafficBaseEvent> = {
         ...makeTrafficLight(),
-        states: new Map([
+        states: new Map<string, StateDefinition<TrafficContext, TrafficBaseEvent>>([
           ["red", { id: "red", type: "initial" }],
           ["green", {
             id: "green",
@@ -118,7 +118,7 @@ describe("StateMachine", () => {
     it("exit actions run on state exit", () => {
       const def: StateMachineDefinition<TrafficContext, TrafficBaseEvent> = {
         ...makeTrafficLight(),
-        states: new Map([
+        states: new Map<string, StateDefinition<TrafficContext, TrafficBaseEvent>>([
           ["red", {
             id: "red",
             type: "initial",

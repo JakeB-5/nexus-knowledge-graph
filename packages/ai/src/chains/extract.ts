@@ -176,7 +176,7 @@ If no entities are found, return an empty array [].`,
       .system(
         `You are a relationship extraction assistant. Extract relationships from the text.
 Return ONLY a JSON array of objects with this shape:
-[{"source": "entity1", "relation": "relation_name", "target": "entity2", "evidence": "sentence where found", "confidence": 0.0}]
+[{"source": "Alice", "relation": "works_at", "target": "Acme Corp", "evidence": "sentence where found", "confidence": 0.0}]
 
 Relation types to extract:
 ${schemaDesc}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
 interface Command {
   id: string;
@@ -223,7 +224,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     </div>
                   );
                   return cmd.href ? (
-                    <Link key={cmd.id} href={cmd.href} onClick={onClose}>
+                    <Link key={cmd.id} href={cmd.href as Route<string>} onClick={onClose}>
                       {content}
                     </Link>
                   ) : (

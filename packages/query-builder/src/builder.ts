@@ -146,11 +146,13 @@ export class QueryBuilder {
   }
 
   whereNull(field: string): this {
-    return this.where(field, Operator.IS_NULL);
+    // Use andWhere directly to bypass the implicit-EQ overload detection in where()
+    return this.andWhere(field, Operator.IS_NULL);
   }
 
   whereNotNull(field: string): this {
-    return this.where(field, Operator.IS_NOT_NULL);
+    // Use andWhere directly to bypass the implicit-EQ overload detection in where()
+    return this.andWhere(field, Operator.IS_NOT_NULL);
   }
 
   whereLike(field: string, pattern: string): this {

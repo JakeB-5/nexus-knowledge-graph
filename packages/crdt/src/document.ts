@@ -46,6 +46,8 @@ export class CRDTDocument {
 
   private _version: number;
   private _operationLog: Operation[];
+  /** Document version at which each logged operation was produced (parallel to _operationLog). */
+  private _opVersions: number[];
   private _hlc: HLCTimestamp;
 
   constructor(nodeId: NodeId, id?: string, initial?: DocumentState) {
@@ -70,6 +72,7 @@ export class CRDTDocument {
       this._version = 0;
     }
     this._operationLog = [];
+    this._opVersions = [];
   }
 
   // ── Clock helpers ──────────────────────────────────────────────────────────
@@ -81,6 +84,12 @@ export class CRDTDocument {
 
   private bumpVersion(): void {
     this._version++;
+  }
+
+  /** Append an operation to the log, tagging it with the current version. */
+  private logOp(op: Operation): void {
+    this._operationLog.push(op);
+    this._opVersions.push(this._version);
   }
 
   // ── Title operations ───────────────────────────────────────────────────────
@@ -97,7 +106,7 @@ export class CRDTDocument {
       timestamp: ts,
       value,
     };
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   get title(): string | undefined {
@@ -115,8 +124,13 @@ export class CRDTDocument {
     const ids: RGAId[] = [];
     let prevId = afterId;
 
+    this.bumpVersion();
+
     for (const ch of text) {
-      const id = this._content.insert(ch, prevId);
+      // Record the predecessor BEFORE advancing prevId so each operation
+      // carries the correct origin for deterministic remote replay.
+      const insertAfter = prevId;
+      const id = this._content.insert(ch, insertAfter);
       ids.push(id);
       prevId = id;
 
@@ -127,12 +141,11 @@ export class CRDTDocument {
         timestamp: ts,
         rgaId: id,
         value: ch,
-        afterId: prevId === id ? afterId : ids[ids.indexOf(id) - 1] ?? afterId,
+        afterId: insertAfter,
       };
-      this._operationLog.push(op);
+      this.logOp(op);
     }
 
-    this.bumpVersion();
     return ids;
   }
 
@@ -152,7 +165,7 @@ export class CRDTDocument {
         timestamp: ts,
         rgaId,
       };
-      this._operationLog.push(op);
+      this.logOp(op);
     }
 
     return deleted;
@@ -181,7 +194,7 @@ export class CRDTDocument {
       key,
       value,
     };
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   deleteMetadata(key: string): void {
@@ -196,7 +209,7 @@ export class CRDTDocument {
       timestamp: ts,
       key,
     };
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   getMetadata(key: string): unknown {
@@ -222,7 +235,7 @@ export class CRDTDocument {
       tag,
       addTag,
     };
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   removeTag(tag: string): void {
@@ -237,7 +250,7 @@ export class CRDTDocument {
       timestamp: ts,
       tag,
     };
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   hasTag(tag: string): boolean {
@@ -318,7 +331,7 @@ export class CRDTDocument {
     }
 
     this.bumpVersion();
-    this._operationLog.push(op);
+    this.logOp(op);
   }
 
   // ── Snapshot / restore ─────────────────────────────────────────────────────
@@ -360,6 +373,8 @@ export class CRDTDocument {
     this._tags = ORSet.fromState<string>(this.nodeId, state.tags);
     this._version = state.version;
     this._operationLog = [...snap.operations];
+    // Snapshot operations form the synced baseline; tag them as version 0.
+    this._opVersions = this._operationLog.map(() => 0);
     if (state.lastModified) {
       this._hlc = updateHLC(this._hlc, state.lastModified);
     }
@@ -372,12 +387,17 @@ export class CRDTDocument {
    * These can be sent to a peer that has the document at `sinceVersion`.
    */
   operationsSince(sinceVersion: number): Operation[] {
-    // The operation log grows monotonically; since we bump version for each
-    // operation, we can approximate by slicing from the back.
-    // In a production system the log would be indexed by version.
-    const totalOps = this._operationLog.length;
-    const opsToSkip = Math.max(0, totalOps - (this._version - sinceVersion));
-    return this._operationLog.slice(opsToSkip);
+    // Each operation is tagged with the document version it produced.
+    // Return every operation produced after `sinceVersion`. This is robust
+    // even when a single mutation (e.g. multi-character insertText) emits
+    // several operations under one version bump.
+    const result: Operation[] = [];
+    for (let i = 0; i < this._operationLog.length; i++) {
+      if ((this._opVersions[i] ?? 0) > sinceVersion) {
+        result.push(this._operationLog[i]!);
+      }
+    }
+    return result;
   }
 
   /**
@@ -424,6 +444,7 @@ export class CRDTDocument {
   static fromSnapshot(nodeId: NodeId, snap: DocumentSnapshot): CRDTDocument {
     const doc = CRDTDocument.fromState(nodeId, snap.state);
     doc._operationLog = [...snap.operations];
+    doc._opVersions = doc._operationLog.map(() => 0);
     return doc;
   }
 }

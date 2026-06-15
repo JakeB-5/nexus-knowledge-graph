@@ -1,7 +1,18 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Route } from 'next';
 
-const VISUALIZATION_CARDS = [
+interface VisualizationCard {
+  href: Route<string>;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  badge: string;
+  stats: string[];
+}
+
+const VISUALIZATION_CARDS: VisualizationCard[] = [
   {
     href: '/visualize/graph-explorer',
     title: 'Graph Explorer',

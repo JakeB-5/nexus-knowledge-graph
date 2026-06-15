@@ -141,7 +141,7 @@ export class Pipeline<T> {
     return next;
   }
 
-  tap(fn: (item: T) => void | Promise<void>): Pipeline<T> {
+  tap(fn: (item: T) => unknown): Pipeline<T> {
     const next = this.clone<T>();
     next.stages.push({
       type: 'tap',
@@ -298,7 +298,7 @@ export class Pipeline<T> {
     const composed = Pipeline.from<TOut>(async function* () {
       for await (const item of self.process()) {
         other.source = [item as unknown as TOut];
-        for await (const out of other.processSource([item as unknown as TOut])) {
+        for await (const out of other.processSource(toAsyncGenerator([item as unknown as TOut]))) {
           yield out;
         }
       }

@@ -46,9 +46,8 @@ nodeRoutes.patch("/:id", zValidator("json", UpdateNodeSchema), async (c) => {
 });
 
 nodeRoutes.delete("/:id", async (c) => {
-  const _id = c.req.param("id");
-
   // TODO: Implement with db
+  void c.req.param("id");
   return c.body(null, 204);
 });
 

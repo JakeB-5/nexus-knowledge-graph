@@ -237,7 +237,7 @@ export class UserAnalytics {
       const hour = date.getHours();
       const dow = date.getDay(); // 0=Sun
       if (matrix[hour] && matrix[hour][dow] !== undefined) {
-        (matrix[hour] as number[])[dow]++;
+        matrix[hour]![dow]!++;
       }
     }
 

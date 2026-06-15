@@ -1,4 +1,4 @@
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { edges } from "@nexus/db";
 import { NexusError } from "@nexus/shared";
 import type { GraphQLContext } from "../../context.js";

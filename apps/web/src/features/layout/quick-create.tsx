@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
 const ACTIONS = [
   {
@@ -63,7 +64,7 @@ export function QuickCreate({ className = "" }: QuickCreateProps) {
             style={style}
           >
             {action.href ? (
-              <Link href={action.href} onClick={() => setExpanded(false)}>
+              <Link href={action.href as Route<string>} onClick={() => setExpanded(false)}>
                 <div className="flex items-center gap-2 group">
                   <span className="text-xs font-semibold text-white bg-gray-800 px-2.5 py-1 rounded-lg shadow opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                     {action.label}

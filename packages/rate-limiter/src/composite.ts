@@ -223,6 +223,6 @@ export class CompositeRateLimiter {
    * Number of registered limiters.
    */
   limiterCount(): number {
-    return this.limiters.size ?? this.limiters.length;
+    return this.limiters.length;
   }
 }

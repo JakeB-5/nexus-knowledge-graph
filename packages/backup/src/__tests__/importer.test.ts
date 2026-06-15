@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { BackupImporter } from "../importer.js";
 import { BackupExporter } from "../exporter.js";
 import { BackupFormat, BackupStatus } from "../types.js";
-import type { BackupNode, BackupEdge, BackupUser, BackupPayload, BackupMetadata, ExistingDataStore } from "../../src/types.js";
+import type { BackupNode, BackupEdge, BackupUser, BackupPayload, BackupMetadata } from "../types.js";
 import type { ExistingDataStore as ImporterStore } from "../importer.js";
 
 function makeNode(id: string): BackupNode {

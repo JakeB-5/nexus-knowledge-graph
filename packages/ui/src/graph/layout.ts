@@ -42,33 +42,6 @@ function buildAdjacency(
   return adj;
 }
 
-function computeBoundingBox(positions: Map<string, Point>): {
-  minX: number; minY: number; maxX: number; maxY: number;
-} {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const p of positions.values()) {
-    if (p.x < minX) minX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y > maxY) maxY = p.y;
-  }
-  return { minX, minY, maxX, maxY };
-}
-
-function centerPositions(
-  positions: Map<string, Point>,
-  cx: number,
-  cy: number,
-): void {
-  const { minX, minY, maxX, maxY } = computeBoundingBox(positions);
-  const ox = cx - (minX + maxX) / 2;
-  const oy = cy - (minY + maxY) / 2;
-  for (const p of positions.values()) {
-    p.x += ox;
-    p.y += oy;
-  }
-}
-
 // ─── Force-Directed Layout ────────────────────────────────────────────────────
 
 export class ForceDirectedLayout implements LayoutAlgorithm {
@@ -96,18 +69,19 @@ export class ForceDirectedLayout implements LayoutAlgorithm {
 
     // Initialize bodies with random positions in a circle
     for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i]!;
       const angle = (2 * Math.PI * i) / nodes.length;
       const r = Math.min(options.width, options.height) * 0.3;
       const x = cx + Math.cos(angle) * r + (Math.random() - 0.5) * 10;
       const y = cy + Math.sin(angle) * r + (Math.random() - 0.5) * 10;
       engine.addBody(
         createPhysicsBody(
-          nodes[i].id,
+          node.id,
           x - cx,
           y - cy,
-          nodes[i].mass ?? 1,
-          nodes[i].radius,
-          nodes[i].pinned ?? false,
+          node.mass ?? 1,
+          node.radius,
+          node.pinned ?? false,
         ),
       );
     }
@@ -218,7 +192,7 @@ export class CircularLayout implements LayoutAlgorithm {
 
     for (let i = 0; i < n; i++) {
       const angle = startAngle + (2 * Math.PI * i) / n;
-      positions.set(nodes[i].id, {
+      positions.set(nodes[i]!.id, {
         x: cx + Math.cos(angle) * r,
         y: cy + Math.sin(angle) * r,
       });
@@ -309,7 +283,7 @@ export class HierarchicalLayout implements LayoutAlgorithm {
             y = cy + mainOffset;
         }
 
-        positions.set(nodeIds[i], { x, y });
+        positions.set(nodeIds[i]!, { x, y });
       }
     }
 
@@ -349,7 +323,7 @@ export class HierarchicalLayout implements LayoutAlgorithm {
     const visited = new Set<string>();
     let qi = 0;
     while (qi < queue.length) {
-      const id = queue[qi++];
+      const id = queue[qi++]!;
       if (visited.has(id)) continue;
       visited.add(id);
       const rank = ranks.get(id) ?? 0;
@@ -381,7 +355,7 @@ export class HierarchicalLayout implements LayoutAlgorithm {
       for (const rank of ranks) {
         const nodes = rankGroups.get(rank)!;
         const posMap = new Map<string, number>();
-        for (let i = 0; i < nodes.length; i++) posMap.set(nodes[i], i);
+        for (let i = 0; i < nodes.length; i++) posMap.set(nodes[i]!, i);
 
         // Barycenter sort
         const barycenters = nodes.map(id => {
@@ -441,7 +415,7 @@ export class GridLayout implements LayoutAlgorithm {
     for (let i = 0; i < n; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      positions.set(nodes[i].id, {
+      positions.set(nodes[i]!.id, {
         x: startX + col * cellW,
         y: startY + row * cellH,
       });
@@ -482,9 +456,10 @@ export class RadialLayout implements LayoutAlgorithm {
     const levelSpacing = options.levelSpacing ?? 100;
 
     // Determine center node
-    let centerNodeId = options.centerNodeId ?? nodes[0].id;
+    const firstNodeId = nodes[0]!.id;
+    let centerNodeId = options.centerNodeId ?? firstNodeId;
     if (!nodes.find(n => n.id === centerNodeId)) {
-      centerNodeId = nodes[0].id;
+      centerNodeId = firstNodeId;
     }
 
     // BFS from center to assign levels
@@ -495,7 +470,7 @@ export class RadialLayout implements LayoutAlgorithm {
 
     let qi = 0;
     while (qi < queue.length) {
-      const id = queue[qi++];
+      const id = queue[qi++]!;
       const level = levels.get(id)!;
       for (const neighbor of (adj.get(id) ?? [])) {
         if (!levels.has(neighbor)) {
@@ -528,7 +503,7 @@ export class RadialLayout implements LayoutAlgorithm {
       const n = nodeIds.length;
       for (let i = 0; i < n; i++) {
         const angle = (2 * Math.PI * i) / n - Math.PI / 2;
-        positions.set(nodeIds[i], {
+        positions.set(nodeIds[i]!, {
           x: cx + Math.cos(angle) * r,
           y: cy + Math.sin(angle) * r,
         });

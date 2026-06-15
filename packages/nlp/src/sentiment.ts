@@ -29,7 +29,7 @@ const SENTIMENT_SCORES: Record<string, number> = {
   safe: 1, secure: 2, stable: 1, strong: 2, powerful: 2, smart: 2,
   wise: 2, kind: 2, friendly: 2, generous: 2, caring: 2, supportive: 2,
   fun: 2, entertaining: 2, exciting: 3, thrilling: 3, inspiring: 3,
-  motivated: 2, motivated: 2, confident: 2, proud: 2,
+  motivated: 2, confident: 2, proud: 2,
   // Mildly positive
   ok: 1, okay: 1, fine: 1, alright: 1, decent: 1, acceptable: 1,
   reasonable: 1, adequate: 1, sufficient: 1,

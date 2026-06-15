@@ -1,6 +1,6 @@
 // TtlCache tests
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { TtlCache } from '../ttl-cache.js';
 
 // ── Basic operations ──────────────────────────────────────────────────────────

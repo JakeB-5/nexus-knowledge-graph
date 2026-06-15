@@ -57,7 +57,7 @@ describe("Floyd-Warshall (All-Pairs Shortest Paths)", () => {
 
   it("path reconstruction returns correct path", () => {
     const g = makeWeightedGraph();
-    const { distances, next } = floydWarshall(g);
+    const { next } = floydWarshall(g);
     const path = reconstructFWPath(next, "A", "E");
     expect(path).not.toBeNull();
     expect(path![0]).toBe("A");

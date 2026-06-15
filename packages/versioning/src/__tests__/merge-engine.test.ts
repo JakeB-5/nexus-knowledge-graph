@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MergeEngine } from '../merge-engine.js';
-import { MergeStrategy } from '../types.js';
+import { ChangeType, MergeStrategy } from '../types.js';
 import type { Version } from '../types.js';
 
 function makeVersion(
@@ -216,15 +216,15 @@ describe('MergeEngine', () => {
 
   describe('detectConflicts', () => {
     it('returns empty array when no overlapping fields changed', () => {
-      const ourChanges = [{ field: 'a', type: 'modify' as const, oldValue: 1, newValue: 2, description: '' }];
-      const theirChanges = [{ field: 'b', type: 'modify' as const, oldValue: 3, newValue: 4, description: '' }];
+      const ourChanges = [{ field: 'a', type: ChangeType.Modify, oldValue: 1, newValue: 2, description: '' }];
+      const theirChanges = [{ field: 'b', type: ChangeType.Modify, oldValue: 3, newValue: 4, description: '' }];
       const conflicts = engine.detectConflicts(ourChanges, theirChanges, { a: 1, b: 3 }, { a: 2, b: 3 }, { a: 1, b: 4 });
       expect(conflicts).toHaveLength(0);
     });
 
     it('detects conflict on same field with different values', () => {
-      const ourChanges = [{ field: 'name', type: 'modify' as const, oldValue: 'A', newValue: 'B', description: '' }];
-      const theirChanges = [{ field: 'name', type: 'modify' as const, oldValue: 'A', newValue: 'C', description: '' }];
+      const ourChanges = [{ field: 'name', type: ChangeType.Modify, oldValue: 'A', newValue: 'B', description: '' }];
+      const theirChanges = [{ field: 'name', type: ChangeType.Modify, oldValue: 'A', newValue: 'C', description: '' }];
       const conflicts = engine.detectConflicts(
         ourChanges, theirChanges,
         { name: 'A' }, { name: 'B' }, { name: 'C' },

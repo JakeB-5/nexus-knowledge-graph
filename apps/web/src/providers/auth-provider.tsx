@@ -35,7 +35,7 @@ async function apiLogin(email: string, _password: string): Promise<{ user: User;
     token: "mock_token_" + Math.random().toString(36).slice(2),
     user: {
       id: "u1",
-      name: email.split("@")[0],
+      name: email.split("@")[0] ?? email,
       email,
       role: "admin",
       createdAt: new Date().toISOString(),

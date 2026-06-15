@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
 // Mock data - in production these come from API
 const RECENT_DOCUMENTS = [
@@ -80,7 +81,7 @@ export default function KnowledgePage() {
             View Graph
           </Link>
           <Link
-            href="/knowledge/new"
+            href={"/knowledge/new" as Route<string>}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm
               font-medium hover:bg-indigo-700 transition-colors"
           >

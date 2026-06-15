@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { AuditLogger } from "../audit-logger.js";
 import { InMemoryAuditStore } from "../audit-store.js";
 import { AuditAction } from "../types.js";

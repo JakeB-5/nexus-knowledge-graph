@@ -306,7 +306,9 @@ export class GraphMetrics {
       while (queue.length > 0) {
         const v = queue.shift()!;
         stack.push(v);
-        const neighbors = this.outAdj.get(v) ?? new Set<string>();
+        // Use undirected adjacency so intermediate nodes on undirected shortest
+        // paths (e.g. hub in a star) accumulate betweenness correctly.
+        const neighbors = this.undirAdj.get(v) ?? new Set<string>();
         for (const w of neighbors) {
           // First visit?
           if ((dist.get(w) ?? -1) < 0) {

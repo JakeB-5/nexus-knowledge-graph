@@ -186,12 +186,15 @@ export class Parser {
       case 'endfor':
       case 'endblock':
       case 'endmacro':
+        // Terminal end markers: nothing follows the keyword, so consume the
+        // closing block delimiter here before signalling the end of the block.
+        this.stream.expect('close_block');
+        throw new BlockEndSentinel(keyword.value, keyword.line, keyword.col);
       case 'else':
       case 'elif':
-        // These are end/continuation markers — put the keyword back conceptually
-        // by consuming close_block and returning null signal
-        // We handle this by throwing a special sentinel
-        this.stream.expect('close_block');
+        // Continuation markers: the caller (parseIf/parseFor) still needs the
+        // tokens that follow this keyword — an elif condition and/or the
+        // closing delimiter — so leave them in the stream and only signal.
         throw new BlockEndSentinel(keyword.value, keyword.line, keyword.col);
       default:
         throw new ParseError(`Unknown block tag: '${keyword.value}'`, keyword.line, keyword.col);

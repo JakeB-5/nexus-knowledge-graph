@@ -90,7 +90,7 @@ export class LoadBalancer {
   /**
    * Pick the next server based on the configured strategy.
    */
-  pick(stickyKey?: string): ServerInstance | null {
+  pick(_stickyKey?: string): ServerInstance | null {
     const healthy = this.healthyServers();
     if (healthy.length === 0) return null;
 

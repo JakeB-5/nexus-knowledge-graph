@@ -299,7 +299,7 @@ export function validateFlow(
     let outFlow = 0;
     let inFlow = 0;
     for (const [, f] of neighbors) outFlow += f;
-    for (const [u, uNeighbors] of flowGraph) {
+    for (const [_u, uNeighbors] of flowGraph) {
       inFlow += uNeighbors.get(v) ?? 0;
     }
     if (Math.abs(outFlow - inFlow) > 1e-9) return false;

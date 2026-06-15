@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { GCounter, gcMerge, gcValue, gcIncrement } from "../g-counter.js";
 import {
   PNCounter,
@@ -9,9 +9,9 @@ import {
   emptyPNCounterState,
 } from "../pn-counter.js";
 import { GSet, gsMerge, gsAdd, gsHas } from "../g-set.js";
-import { ORSet, orsMerge, orsHas, orsValues } from "../or-set.js";
+import { ORSet, orsMerge, orsHas } from "../or-set.js";
 import { LWWRegister, lwwMerge, lwwGet } from "../lww-register.js";
-import { LWWMap, lwwMapMerge } from "../lww-map.js";
+import { LWWMap } from "../lww-map.js";
 
 // ── G-Counter ──────────────────────────────────────────────────────────────
 

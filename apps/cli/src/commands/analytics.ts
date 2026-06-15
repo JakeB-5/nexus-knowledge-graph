@@ -69,7 +69,7 @@ async function fetchAllNodes(client: NexusClient): Promise<NodeRecord[]> {
   let hasMore = true;
   while (hasMore) {
     const result = await client.listNodes({ limit: 100, page });
-    nodes.push(...(result.items as NodeRecord[]));
+    nodes.push(...(result.items as unknown as NodeRecord[]));
     hasMore = page < result.totalPages;
     page++;
   }

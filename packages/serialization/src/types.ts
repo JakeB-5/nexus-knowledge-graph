@@ -30,7 +30,7 @@ export interface SerializerOptions {
   schemaVersion?: SchemaVersion;
 }
 
-export interface SerializationResult<T = unknown> {
+export interface SerializationResult {
   data: Uint8Array | string;
   format: SerializationFormat;
   schemaVersion?: SchemaVersion;

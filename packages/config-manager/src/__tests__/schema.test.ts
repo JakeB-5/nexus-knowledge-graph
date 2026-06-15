@@ -158,9 +158,10 @@ describe("SchemaValidator", () => {
     it("JSON template includes nested structure", () => {
       const template = validator.generateTemplate("json");
       const parsed = JSON.parse(template) as Record<string, { name?: unknown; port?: unknown }>;
-      expect(parsed.app).toBeDefined();
-      expect(parsed.app.name).toBeDefined();
-      expect(parsed.app.port).toBeDefined();
+      const app = parsed.app;
+      expect(app).toBeDefined();
+      expect(app!.name).toBeDefined();
+      expect(app!.port).toBeDefined();
     });
 
     it("generates env template with key=value pairs", () => {

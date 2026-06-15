@@ -55,15 +55,6 @@ export class Lexer {
     return ch;
   }
 
-  private match(str: string): boolean {
-    if (this.source.startsWith(str, this.pos)) {
-      for (let i = 0; i < str.length; i++) {
-        this.advance();
-      }
-      return true;
-    }
-    return false;
-  }
 
   private readText(): void {
     const startLine = this.line;
@@ -232,9 +223,10 @@ export class Lexer {
         type = 'boolean';
       } else if (id === 'null' || id === 'none' || id === 'None') {
         type = 'null';
-      } else if (['==', '!=', '>', '<', '>=', '<=', 'and', 'or', 'not', 'in', 'is'].includes(id)) {
-        type = 'operator';
       }
+      // Word keywords (in, and, or, not, is) remain identifiers; the parser
+      // interprets them by name. Symbolic operators (==, !=, >, <, etc.) are
+      // tokenized in the dedicated branch below.
       this.tokens.push({ type, value: id, line, col });
     } else if (['=', '!', '>', '<'].includes(ch)) {
       let op = this.advance();

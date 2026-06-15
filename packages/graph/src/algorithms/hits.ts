@@ -23,7 +23,7 @@ export interface HITSOptions {
  * Authority score: how well the node is pointed to by good hubs.
  */
 export function hits(graph: Graph, options: HITSOptions = {}): HITSResult {
-  const { maxIterations = 100, tolerance = 1e-6, normalized = true } = options;
+  const { maxIterations = 100, tolerance = 1e-6, normalized: _normalized = true } = options;
 
   const nodes = graph.getAllNodes().map((n) => n.id);
   if (nodes.length === 0) {

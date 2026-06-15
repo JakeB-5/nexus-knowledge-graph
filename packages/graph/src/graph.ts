@@ -52,6 +52,10 @@ export class Graph {
     return Array.from(this.nodes.values());
   }
 
+  getAllEdges(): GraphEdge[] {
+    return Array.from(this.edges.values());
+  }
+
   addEdge(edge: GraphEdge): void {
     if (!this.nodes.has(edge.source)) {
       throw new Error(`Source node ${edge.source} not found`);

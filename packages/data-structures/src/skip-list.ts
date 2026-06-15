@@ -120,7 +120,7 @@ export class SkipList<K, V> {
       }
     }
     const target = cur.forward[0];
-    if (target !== null && this.compareKeys(target.key, key) === 0) {
+    if (target !== null && target !== undefined && this.compareKeys(target.key, key) === 0) {
       return target.value;
     }
     return undefined;
@@ -166,14 +166,14 @@ export class SkipList<K, V> {
         cur = cur.forward[i]!;
       }
     }
-    cur = cur.forward[0] ?? this.head;
-
-    // Collect until max
-    while (cur !== null && cur !== undefined && this.compareKeys(cur.key, max) <= 0) {
-      if (cur.key !== HEAD_KEY) {
-        result.push({ key: cur.key as K, value: cur.value });
+    // Walk the level-0 list from the first candidate; stop at the list end
+    // (null) — never wrap back to head, which would loop forever.
+    let node: SkipNode<K | symbol, V> | null = cur.forward[0] ?? null;
+    while (node !== null && this.compareKeys(node.key, max) <= 0) {
+      if (node.key !== HEAD_KEY) {
+        result.push({ key: node.key as K, value: node.value });
       }
-      cur = cur.forward[0] ?? this.head;
+      node = node.forward[0] ?? null;
     }
 
     return result;

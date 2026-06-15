@@ -137,7 +137,6 @@ export function polynomialRegression(
   degree: 2 | 3
 ): PolynomialRegressionResult {
   if (x.length !== y.length) throw new Error("x and y must have same length");
-  const n = x.length;
   const terms = degree + 1;
   // Build normal equations via Vandermonde matrix
   const A: number[][] = Array.from({ length: terms }, (_, i) =>

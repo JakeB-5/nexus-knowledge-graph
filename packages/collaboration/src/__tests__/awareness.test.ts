@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { AwarenessProtocol } from '../awareness.js';
 import type { AwarenessUpdate } from '../awareness.js';
 

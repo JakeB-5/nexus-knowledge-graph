@@ -1,4 +1,6 @@
+import React from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { StatCard } from "@/components/stat-card";
 import { ActivityFeed, type ActivityItem } from "@/components/activity-feed";
 import { formatNumber } from "@/lib/utils";
@@ -60,7 +62,7 @@ const ACTIVITY: ActivityItem[] = [
   },
 ];
 
-const QUICK_ACTIONS = [
+const QUICK_ACTIONS: Array<{ label: string; description: string; href: Route<string>; icon: React.ReactNode; color: string }> = [
   {
     label: "Create Node",
     description: "Add a new knowledge node",

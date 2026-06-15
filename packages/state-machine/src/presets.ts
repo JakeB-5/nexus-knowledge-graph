@@ -1,7 +1,7 @@
 /**
  * Pre-built state machine definitions for common workflows.
  */
-import type { BaseEvent, StateMachineDefinition } from "./types.js";
+import type { Action, BaseEvent, StateMachineDefinition } from "./types.js";
 
 // ─── Document Lifecycle ───────────────────────────────────────────────────────
 
@@ -173,19 +173,19 @@ export function createNodeWorkflow(
       ["created", { id: "created", type: "initial" }],
       ["active", {
         id: "active",
-        onEntry: [(ctx) => ({ ...ctx, activatedAt: Date.now() })],
+        onEntry: [(ctx: NodeContext) => ({ ...ctx, activatedAt: Date.now() })] as Action<NodeContext, NodeBaseEvent>[],
       }],
       ["flagged", {
         id: "flagged",
-        onEntry: [(ctx, evt) => {
+        onEntry: [(ctx: NodeContext, evt: NodeBaseEvent) => {
           const e = evt as { type: string; reason?: string };
           return { ...ctx, flaggedAt: Date.now(), flagReason: e.reason ?? "" };
-        }],
+        }] as Action<NodeContext, NodeBaseEvent>[],
       }],
       ["deleted", {
         id: "deleted",
         type: "final",
-        onEntry: [(ctx) => ({ ...ctx, deletedAt: Date.now() })],
+        onEntry: [(ctx: NodeContext) => ({ ...ctx, deletedAt: Date.now() })] as Action<NodeContext, NodeBaseEvent>[],
       }],
     ]),
     transitions: [
@@ -354,27 +354,27 @@ export function createImportJob(
       ["pending", { id: "pending", type: "initial" }],
       ["validating", {
         id: "validating",
-        onEntry: [(ctx) => ({ ...ctx, startedAt: Date.now() })],
+        onEntry: [(ctx: ImportJobContext) => ({ ...ctx, startedAt: Date.now() })] as Action<ImportJobContext, ImportBaseEvent>[],
       }],
       ["importing", {
         id: "importing",
-        onEntry: [(ctx, evt) => {
+        onEntry: [(ctx: ImportJobContext, evt: ImportBaseEvent) => {
           const e = evt as { type: string; totalRows?: number };
           return { ...ctx, totalRows: e.totalRows ?? ctx.totalRows };
-        }],
+        }] as Action<ImportJobContext, ImportBaseEvent>[],
       }],
       ["completed", {
         id: "completed",
         type: "final",
-        onEntry: [(ctx) => ({ ...ctx, completedAt: Date.now() })],
+        onEntry: [(ctx: ImportJobContext) => ({ ...ctx, completedAt: Date.now() })] as Action<ImportJobContext, ImportBaseEvent>[],
       }],
       ["failed", {
         id: "failed",
         type: "final",
-        onEntry: [(ctx, evt) => {
+        onEntry: [(ctx: ImportJobContext, evt: ImportBaseEvent) => {
           const e = evt as { type: string; errors?: string[] };
           return { ...ctx, failedAt: Date.now(), errors: [...ctx.errors, ...(e.errors ?? [])] };
-        }],
+        }] as Action<ImportJobContext, ImportBaseEvent>[],
       }],
     ]),
     transitions: [

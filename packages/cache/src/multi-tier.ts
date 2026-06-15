@@ -1,6 +1,6 @@
 // MultiTierCache - L1 (fast/small) + L2 (larger) with read-through and write-through
 
-import type { CacheProvider, CacheStats } from './types.js';
+import type { CacheProvider } from './types.js';
 
 export interface TierConfig {
   /** TTL override for this tier in ms. Undefined = use the value passed to set(). */

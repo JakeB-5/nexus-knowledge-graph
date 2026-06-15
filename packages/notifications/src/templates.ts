@@ -1,6 +1,6 @@
 // Template engine for notification content - HTML, plain text, and subject lines
 
-import { NotificationType, NotificationChannel } from './types.js';
+import { NotificationType } from './types.js';
 import type { Notification } from './types.js';
 
 // ── Template definition ──────────────────────────────────────────────────────

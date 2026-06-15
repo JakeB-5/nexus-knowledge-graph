@@ -30,20 +30,26 @@ export class ORSet<T> {
   /** Map from serialised element → set of live add-tags */
   private tags: Map<string, Set<string>>;
   /** Map from serialised element → original value */
-  private values: Map<string, T>;
+  private _valueMap: Map<string, T>;
+  /** Add-tags that have been observed-and-removed (causal tombstones). */
+  private removedTags: Set<string>;
   private readonly nodeId: NodeId;
 
   constructor(nodeId: NodeId, initial?: ORSetState<T>) {
     this.nodeId = nodeId;
     this.tags = new Map();
-    this.values = new Map();
+    this._valueMap = new Map();
+    this.removedTags = new Set();
 
     if (initial) {
       for (const [key, tagSet] of Object.entries(initial.entries)) {
         this.tags.set(key, new Set(tagSet));
       }
       for (const [key, value] of Object.entries(initial.values)) {
-        this.values.set(key, value as T);
+        this._valueMap.set(key, value as T);
+      }
+      if (initial.removedTags) {
+        this.removedTags = new Set(initial.removedTags);
       }
     }
   }
@@ -61,7 +67,7 @@ export class ORSet<T> {
     const existing = this.tags.get(key) ?? new Set<string>();
     existing.add(tag);
     this.tags.set(key, existing);
-    this.values.set(key, element);
+    this._valueMap.set(key, element);
 
     return tag;
   }
@@ -77,8 +83,11 @@ export class ORSet<T> {
     if (!tagSet || tagSet.size === 0) return new Set();
 
     const removed = new Set(tagSet);
+    // Record the observed tags as tombstones so a later state merge does not
+    // resurrect this element from a replica that still carries these tags.
+    for (const t of removed) this.removedTags.add(t);
     this.tags.delete(key);
-    this.values.delete(key);
+    this._valueMap.delete(key);
     return removed;
   }
 
@@ -90,7 +99,7 @@ export class ORSet<T> {
     const existing = this.tags.get(key) ?? new Set<string>();
     existing.add(tag);
     this.tags.set(key, existing);
-    this.values.set(key, element);
+    this._valueMap.set(key, element);
   }
 
   /**
@@ -103,11 +112,12 @@ export class ORSet<T> {
 
     for (const t of tagsToRemove) {
       tagSet.delete(t);
+      this.removedTags.add(t);
     }
 
     if (tagSet.size === 0) {
       this.tags.delete(key);
-      this.values.delete(key);
+      this._valueMap.delete(key);
     }
   }
 
@@ -124,7 +134,7 @@ export class ORSet<T> {
   }
 
   values(): T[] {
-    return [...this.values.values()];
+    return [...this._valueMap.values()];
   }
 
   /**
@@ -161,6 +171,11 @@ export class ORSet<T> {
   }
 
   mergeState(remote: ORSetState<T>): void {
+    // Merge tombstones first: a tag is dead if EITHER side has removed it.
+    if (remote.removedTags) {
+      for (const t of remote.removedTags) this.removedTags.add(t);
+    }
+
     // Collect all keys across both sides
     const allKeys = new Set([
       ...this.tags.keys(),
@@ -171,25 +186,25 @@ export class ORSet<T> {
       const localTags = this.tags.get(key) ?? new Set<string>();
       const remoteTags = new Set<string>(remote.entries[key] ?? []);
 
-      // Union of tags = element is in merged set if either side added it
-      // and neither side explicitly removed it (tags not present = removed)
-      //
-      // An add-tag that exists on one side but not the other means:
-      //   - If it's only local: the remote never saw this add (or removed it)
-      //   - If it's only remote: we never saw this add (or removed it)
-      //
-      // For true OR-Set semantics the merge is: union of surviving tags.
-      const mergedTags = new Set([...localTags, ...remoteTags]);
+      // OR-Set merge: an element is alive iff the union of its add-tags
+      // contains at least one tag that has NOT been removed on either side.
+      // Filtering by the merged tombstone set is what prevents a removed
+      // element from being resurrected by a replica that still carries its
+      // old add-tags, while still letting concurrent (unobserved) adds win.
+      const mergedTags = new Set<string>();
+      for (const t of [...localTags, ...remoteTags]) {
+        if (!this.removedTags.has(t)) mergedTags.add(t);
+      }
 
       if (mergedTags.size > 0) {
         this.tags.set(key, mergedTags);
         // Restore the value if we didn't have it locally
-        if (!this.values.has(key) && remote.values[key] !== undefined) {
-          this.values.set(key, remote.values[key] as T);
+        if (!this._valueMap.has(key) && remote.values[key] !== undefined) {
+          this._valueMap.set(key, remote.values[key] as T);
         }
       } else {
         this.tags.delete(key);
-        this.values.delete(key);
+        this._valueMap.delete(key);
       }
     }
   }
@@ -202,10 +217,10 @@ export class ORSet<T> {
       entries[key] = new Set(tagSet);
     }
     const values: Record<string, T> = {};
-    for (const [key, value] of this.values.entries()) {
+    for (const [key, value] of this._valueMap.entries()) {
       values[key] = value;
     }
-    return { entries, values };
+    return { entries, values, removedTags: new Set(this.removedTags) };
   }
 
   static fromState<T>(nodeId: NodeId, state: ORSetState<T>): ORSet<T> {
@@ -238,10 +253,19 @@ export function orsMerge<T>(
   const entries: Record<string, ReadonlySet<string>> = {};
   const values: Record<string, T> = { ...a.values };
 
+  // Union the tombstones from both states; a removed tag stays removed.
+  const removedTags = new Set<string>([
+    ...(a.removedTags ?? []),
+    ...(b.removedTags ?? []),
+  ]);
+
   for (const key of allKeys) {
     const aTags = new Set<string>(a.entries[key] ?? []);
     const bTags = new Set<string>(b.entries[key] ?? []);
-    const merged = new Set([...aTags, ...bTags]);
+    const merged = new Set<string>();
+    for (const t of [...aTags, ...bTags]) {
+      if (!removedTags.has(t)) merged.add(t);
+    }
 
     if (merged.size > 0) {
       entries[key] = merged;
@@ -251,7 +275,7 @@ export function orsMerge<T>(
     }
   }
 
-  return { entries, values };
+  return { entries, values, removedTags };
 }
 
 export function orsHas<T>(state: ORSetState<T>, element: T): boolean {

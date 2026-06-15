@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TriggerManager } from '../trigger-manager.js';
 import { TriggerType, WorkflowDefinition, StepType, WorkflowError } from '../types.js';
 
@@ -120,7 +120,7 @@ describe('TriggerManager', () => {
   describe('emitEvent', () => {
     it('fires matching event trigger on emitEvent', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, payload) => fired.push(payload));
+      manager.onFire(async (_wId, _tId, payload) => { fired.push(payload); });
 
       manager.registerTrigger('wf-1', {
         id: 'evt-1',
@@ -135,7 +135,7 @@ describe('TriggerManager', () => {
 
     it('does not fire for different event type', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, payload) => fired.push(payload));
+      manager.onFire(async (_wId, _tId, payload) => { fired.push(payload); });
 
       manager.registerTrigger('wf-1', {
         id: 'evt-1',
@@ -149,7 +149,7 @@ describe('TriggerManager', () => {
 
     it('fires multiple workflows for the same event type', async () => {
       const fired: string[] = [];
-      manager.onFire(async (wId) => fired.push(wId));
+      manager.onFire(async (wId) => { fired.push(wId); });
 
       manager.registerTrigger('wf-1', { id: 'evt-1', type: TriggerType.Event, config: { eventType: 'node.created' } });
       manager.registerTrigger('wf-2', { id: 'evt-2', type: TriggerType.Event, config: { eventType: 'node.created' } });
@@ -161,7 +161,7 @@ describe('TriggerManager', () => {
 
     it('evaluates trigger filter condition before firing', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, payload) => fired.push(payload));
+      manager.onFire(async (_wId, _tId, payload) => { fired.push(payload); });
 
       manager.registerTrigger('wf-1', {
         id: 'evt-filtered',
@@ -216,7 +216,7 @@ describe('TriggerManager', () => {
 
     it('handles webhook and fires callback', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, payload) => fired.push(payload));
+      manager.onFire(async (_wId, _tId, payload) => { fired.push(payload); });
 
       manager.registerTrigger('wf-1', {
         id: 'wh-1',
@@ -248,7 +248,7 @@ describe('TriggerManager', () => {
 
     it('accepts valid secret', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, p) => fired.push(p));
+      manager.onFire(async (_wId, _tId, p) => { fired.push(p); });
 
       manager.registerTrigger('wf-1', {
         id: 'wh-secret-ok',
@@ -268,7 +268,7 @@ describe('TriggerManager', () => {
   describe('deduplication', () => {
     it('deduplicates triggers with same key within window', async () => {
       const fired: unknown[] = [];
-      manager.onFire(async (_wId, _tId, p) => fired.push(p));
+      manager.onFire(async (_wId, _tId, p) => { fired.push(p); });
 
       manager.registerTrigger('wf-1', {
         id: 'evt-dedup',

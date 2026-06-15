@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
-  href: string;
+  href: Route<string>;
   icon: React.ReactNode;
   badge?: number;
 }
@@ -160,7 +161,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       {/* Footer */}
       <div className="border-t border-gray-100 p-3">
         <Link
-          href="/dashboard/settings"
+          href="/profile"
           className={cn(
             "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors",
             collapsed && "justify-center px-2"

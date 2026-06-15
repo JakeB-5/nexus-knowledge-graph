@@ -106,7 +106,7 @@ export class ResponseTransformer {
     };
 
     if (res.statusCode < 400) {
-      (envelope as Record<string, unknown>)[this.envelopeKey] = res.body;
+      (envelope as unknown as Record<string, unknown>)[this.envelopeKey] = res.body;
     } else {
       envelope.error =
         typeof res.body === 'string'

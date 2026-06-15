@@ -16,7 +16,6 @@ import {
 import {
   UserSchema,
   UserRoleSchema,
-  CreateUserSchema,
   LoginSchema,
   TokenPairSchema,
 } from "../schemas/user.js";

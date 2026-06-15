@@ -87,13 +87,11 @@ export class MarkdownParser {
     const codeBlocks: ParsedCodeBlock[] = [];
     let line = 1;
     let stripped = content;
-    let match: RegExpExecArray | null;
-
     // Reset lastIndex
     CODE_BLOCK_RE.lastIndex = 0;
 
     const contentBeforeBlocks = content;
-    stripped = content.replace(CODE_BLOCK_RE, (full, lang: string, code: string, offset: number) => {
+    stripped = content.replace(CODE_BLOCK_RE, (_full, lang: string, code: string, offset: number) => {
       const lineNumber = contentBeforeBlocks.slice(0, offset).split("\n").length;
 
       // Parse meta from language string (e.g. "ts title=foo.ts")

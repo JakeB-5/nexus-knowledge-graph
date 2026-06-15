@@ -248,15 +248,15 @@ async function handleCommand(
         break;
       }
       try {
-        const result = await ctx.client.searchNodes({ query, limit: 10 });
-        if (!result.hits || result.hits.length === 0) {
+        const result = await ctx.client.search(query, { limit: 10 });
+        if (!result.results || result.results.length === 0) {
           console.log(chalk.yellow(`No results for "${query}"`));
         } else {
           console.log(chalk.bold(`Search results for "${query}":`));
-          for (const hit of result.hits as Array<{ node: GraphNode; score?: number }>) {
-            const score = hit.score !== undefined ? chalk.gray(` (score: ${hit.score.toFixed(3)})`) : "";
+          for (const hit of result.results) {
+            const score = chalk.gray(` (score: ${hit.score.toFixed(3)})`);
             console.log(
-              `  ${chalk.blue(hit.node.id.slice(0, 8))} ${hit.node.title}${score}`,
+              `  ${chalk.blue(hit.id.slice(0, 8))}${score}`,
             );
           }
         }
@@ -273,12 +273,12 @@ async function handleCommand(
         break;
       }
       try {
-        const edges = await ctx.client.listEdges({ nodeId: id, limit: 50, page: 1 });
-        if (!edges.items || edges.items.length === 0) {
+        const edgeItems = await ctx.client.getNodeEdges(id);
+        if (!edgeItems || edgeItems.length === 0) {
           console.log(chalk.yellow("No neighbors found."));
         } else {
           console.log(chalk.bold(`Neighbors of ${id.slice(0, 8)}:`));
-          for (const edge of edges.items as GraphEdge[]) {
+          for (const edge of edgeItems as GraphEdge[]) {
             const neighborId = edge.sourceId === id ? edge.targetId : edge.sourceId;
             const direction = edge.sourceId === id ? chalk.green("→") : chalk.blue("←");
             let neighborTitle = neighborId.slice(0, 8);

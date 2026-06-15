@@ -214,8 +214,12 @@ export class BackupDiff {
     for (const inc of incrementals) {
       for (const n of inc.addedNodes) addedNodes.set(n.id, n);
       for (const id of inc.removedNodeIds) {
-        removedNodeIds.add(id);
-        addedNodes.delete(id);
+        // If we had added this node in a prior incremental, collapse to no-op
+        if (addedNodes.has(id)) {
+          addedNodes.delete(id);
+        } else {
+          removedNodeIds.add(id);
+        }
         modifiedNodes.delete(id);
       }
       for (const n of inc.modifiedNodes) {

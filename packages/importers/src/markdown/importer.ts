@@ -301,8 +301,21 @@ export class MarkdownImporter implements Importer<ParsedMarkdownDocument> {
     _options: ImportOptions,
   ): void {
     for (const section of sections) {
-      // Skip empty or root sections
-      if (section.level < 2 || !section.heading) continue;
+      // Skip empty or root-level (H1) sections but still recurse into children
+      if (section.level < 2 || !section.heading) {
+        if (section.children.length > 0) {
+          this.processSections(
+            section.children,
+            parentId,
+            nodes,
+            edges,
+            ownerId,
+            sectionNodeIds,
+            _options,
+          );
+        }
+        continue;
+      }
 
       const sectionId = randomUUID();
       sectionNodeIds.set(section.heading.toLowerCase(), sectionId);

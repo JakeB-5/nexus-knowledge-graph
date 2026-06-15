@@ -52,6 +52,11 @@ export interface ORSetState<T> {
   readonly entries: Readonly<Record<string, ReadonlySet<string>>>;
   /** Original element values keyed by their serialised form */
   readonly values: Readonly<Record<string, T>>;
+  /**
+   * Tags that have been observed-and-removed. Required for correct state
+   * merge: a tag stays dead even if another replica still carries it alive.
+   */
+  readonly removedTags?: ReadonlySet<string>;
 }
 
 // ── LWW-Register ──────────────────────────────────────────────────────────

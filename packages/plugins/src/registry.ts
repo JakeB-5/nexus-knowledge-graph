@@ -101,7 +101,7 @@ export class PluginRegistry {
     if (manifest.nexusVersion) {
       if (!isSemverCompatible(manifest.nexusVersion, this.platformVersion)) {
         throw new Error(
-          `Plugin "${name}" requires platform version "${manifest.nexusVersion}", ` +
+          `Plugin "${name}" is not compatible: requires platform version "${manifest.nexusVersion}", ` +
             `but current version is "${this.platformVersion}"`,
         );
       }

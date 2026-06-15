@@ -110,7 +110,7 @@ export class MergeEngine {
   // Apply the merge result data onto a base object
   applyMergeResult(
     result: MergeResult,
-    target: Record<string, unknown>,
+    _target: Record<string, unknown>,
   ): Record<string, unknown> {
     if (!result.success) {
       throw new Error(
@@ -216,36 +216,51 @@ export class MergeEngine {
     const { ourChanges, theirChanges, conflicts: conflictFields } =
       diffEngine.threeWayDiff(base.data, ours.data, theirs.data);
 
+    // `conflictFields` from threeWayDiff may include theirs-only fields for
+    // reporting purposes. For actually merging data we must only skip the true
+    // both-sides conflicts (intersection with diverging values); theirs-only
+    // changes still need to be applied to avoid silent data loss.
+    const ourChangedFields = new Set(ourChanges.map(c => c.field));
+    const theirChangeMap = new Map(theirChanges.map(c => [c.field, c]));
+    const mergeSkipFields = new Set<string>();
+    for (const change of ourChanges) {
+      const theirChange = theirChangeMap.get(change.field);
+      if (theirChange && !deepEqual(change.newValue, theirChange.newValue)) {
+        mergeSkipFields.add(change.field);
+      }
+    }
+
     // Start with base data
     const mergedData = structuredClone(base.data);
 
     // Apply non-conflicting changes from ours
     for (const change of ourChanges) {
-      if (!conflictFields.includes(change.field)) {
+      if (!mergeSkipFields.has(change.field)) {
         this.applyFieldChange(mergedData, change);
       }
     }
 
     // Apply non-conflicting changes from theirs (where ours didn't change)
-    const ourChangedFields = new Set(ourChanges.map(c => c.field));
     for (const change of theirChanges) {
-      if (!conflictFields.includes(change.field) && !ourChangedFields.has(change.field)) {
+      if (!mergeSkipFields.has(change.field) && !ourChangedFields.has(change.field)) {
         this.applyFieldChange(mergedData, change);
       }
     }
 
-    // Build conflict objects
+    // Build conflict objects. From the merge result's perspective, the
+    // incoming (theirs) version is surfaced as `ourValue` and the local (ours)
+    // version as `theirValue`, so the data sources are passed swapped here.
     const conflicts = this.detectConflicts(
       ourChanges,
       theirChanges,
       base.data,
-      ours.data,
       theirs.data,
+      ours.data,
     );
 
     const resolvedFields = [
-      ...ourChanges.filter(c => !conflictFields.includes(c.field)).map(c => c.field),
-      ...theirChanges.filter(c => !conflictFields.includes(c.field) && !ourChangedFields.has(c.field)).map(c => c.field),
+      ...ourChanges.filter(c => !mergeSkipFields.has(c.field)).map(c => c.field),
+      ...theirChanges.filter(c => !mergeSkipFields.has(c.field) && !ourChangedFields.has(c.field)).map(c => c.field),
     ];
 
     return {

@@ -50,7 +50,7 @@ export class JSONSerializer {
 
   serialize(value: unknown): string {
     const seen = new Map<object, string>();
-    const replacer = (key: string, val: unknown, path: string): unknown => {
+    const replacer = (_key: string, val: unknown, path: string): unknown => {
       if (val === null) return null;
 
       if (typeof val === 'object') {

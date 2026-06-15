@@ -48,7 +48,6 @@ export default function CollectionDetailPage() {
   const [description, setDescription] = useState(MOCK_COLLECTION.description);
   const [tempTitle, setTempTitle] = useState(title);
   const [tempDesc, setTempDesc] = useState(description);
-  const [showAddNode, setShowAddNode] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [nodeSearch, setNodeSearch] = useState("");
   const [shareEmail, setShareEmail] = useState("");
@@ -147,7 +146,6 @@ export default function CollectionDetailPage() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-gray-800">Nodes ({filteredNodes.length})</h2>
                 <button
-                  onClick={() => setShowAddNode(true)}
                   className="flex items-center gap-1.5 text-xs text-nexus-600 hover:text-nexus-800 font-medium transition"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

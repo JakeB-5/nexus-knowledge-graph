@@ -232,23 +232,29 @@ export class Validator {
   ): string {
     const params = rule.params ?? {};
 
-    // Check user-supplied overrides first
+    // Check user-supplied overrides first (via ValidatorOptions.messages)
     if (overrides?.[rule.name]) {
       return interpolateMessage(overrides[rule.name]!, params);
     }
 
-    // Then locale messages
+    // If the rule's own message differs from the English default for this rule
+    // name, the caller passed a custom message — use it directly.
+    const enDefault = DEFAULT_MESSAGES["en"]?.[rule.name];
+    const ruleMsg =
+      typeof rule.message === "function" ? rule.message(params) : rule.message;
+    if (ruleMsg !== enDefault) {
+      return interpolateMessage(ruleMsg, params);
+    }
+
+    // No custom message: use the locale-specific message if available.
     const localeMessages = DEFAULT_MESSAGES[locale] ?? DEFAULT_MESSAGES["en"]!;
     const localeMsg = localeMessages[rule.name];
     if (localeMsg) {
       return interpolateMessage(localeMsg, params);
     }
 
-    // Fallback to the rule's own message
-    if (typeof rule.message === "function") {
-      return rule.message(params);
-    }
-    return interpolateMessage(rule.message, params);
+    // Fallback to the rule's own message (which equals the English default here)
+    return interpolateMessage(ruleMsg, params);
   }
 
   private async validateField(

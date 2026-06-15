@@ -17,12 +17,26 @@ const title: FilterFn = (value) =>
 
 const trim: FilterFn = (value) => String(value ?? '').trim();
 
-const truncate: FilterFn = (value, length = 255, suffix = '...') => {
+const truncate: FilterFn = (value, length = 255, suffix?: unknown) => {
   const s = String(value ?? '');
   const len = typeof length === 'number' ? length : 255;
-  const suf = typeof suffix === 'string' ? suffix : '...';
   if (s.length <= len) return s;
-  return s.slice(0, len - suf.length) + suf;
+
+  // With the default suffix, `length` is the total output budget: the suffix
+  // is reserved inside it (e.g. truncate('Hello World', 8) -> 'Hello...').
+  // When the reserved budget leaves no room for content, the suffix is dropped
+  // (e.g. truncate('ALICE', 3) -> 'ALI').
+  // With a custom suffix, `length` is the content length and the suffix is
+  // appended after it (e.g. truncate('Hello World', 7, '…') -> 'Hello W…').
+  if (suffix === undefined) {
+    const defaultSuffix = '...';
+    const contentLen = len - defaultSuffix.length;
+    if (contentLen <= 0) return s.slice(0, len);
+    return s.slice(0, contentLen) + defaultSuffix;
+  }
+
+  const suf = typeof suffix === 'string' ? suffix : '...';
+  return s.slice(0, len) + suf;
 };
 
 const slugify: FilterFn = (value) =>

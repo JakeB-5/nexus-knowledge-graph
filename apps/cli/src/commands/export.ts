@@ -105,7 +105,7 @@ async function fetchAllNodes(
       page,
     });
 
-    let items = result.items as ExportNode[];
+    let items = result.items as unknown as ExportNode[];
 
     if (opts.since) {
       const since = new Date(opts.since).getTime();

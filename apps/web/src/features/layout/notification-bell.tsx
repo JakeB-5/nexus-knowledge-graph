@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 
 interface Notification {
   id: string;
@@ -190,7 +191,7 @@ export function NotificationBell({ className = "" }: NotificationBellProps) {
                   </div>
                 );
                 return notif.href ? (
-                  <Link key={notif.id} href={notif.href} onClick={() => setOpen(false)}>
+                  <Link key={notif.id} href={notif.href as Route<string>} onClick={() => setOpen(false)}>
                     {inner}
                   </Link>
                 ) : (
@@ -203,7 +204,7 @@ export function NotificationBell({ className = "" }: NotificationBellProps) {
           {/* Footer */}
           <div className="border-t border-gray-100 px-4 py-2.5">
             <Link
-              href="/notifications"
+              href={"/notifications" as Route<string>}
               onClick={() => setOpen(false)}
               className="block text-center text-sm text-nexus-600 hover:text-nexus-800 font-medium transition-colors"
             >

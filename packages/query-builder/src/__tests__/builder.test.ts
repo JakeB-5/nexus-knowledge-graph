@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { QueryBuilder, query } from '../builder.js';
-import { Operator, SortDirection, JoinType } from '../types.js';
+import { query } from '../builder.js';
+import { Operator, SortDirection } from '../types.js';
 
 describe('QueryBuilder', () => {
   describe('basic SELECT', () => {

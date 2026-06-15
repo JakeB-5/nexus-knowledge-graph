@@ -171,6 +171,7 @@ export class ImageProcessor {
       }
 
       const marker = data[offset + 1];
+      if (marker === undefined) break;
       // SOF markers: C0..C3, C5..C7, C9..CB, CD..CF
       const isSOF =
         (marker >= 0xc0 && marker <= 0xc3) ||
@@ -185,9 +186,10 @@ export class ImageProcessor {
         return { width, height };
       }
 
-      // Skip this segment
+      // Skip this segment: the 2-byte length field includes itself, so advance
+      // by marker(2) + segLen (which already counts the length field's 2 bytes)
       const segLen = data.readUInt16BE(offset + 2);
-      offset += 2 + segLen;
+      offset += segLen;
     }
 
     throw new Error('JPEG: SOF marker not found');

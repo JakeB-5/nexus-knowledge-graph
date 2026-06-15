@@ -100,7 +100,7 @@ const builtinActions: Record<string, ActionHandler> = {
   extract_keywords: async (inputs) => {
     const text = inputs['text'] as string ?? '';
     // Simple keyword extraction: split on whitespace, filter stop words, deduplicate
-    const stopWords = new Set(['the', 'a', 'an', 'is', 'in', 'on', 'at', 'to', 'for', 'of', 'and', 'or', 'but', 'with', 'by']);
+    const stopWords = new Set(['the', 'a', 'an', 'is', 'in', 'on', 'at', 'to', 'for', 'of', 'and', 'or', 'but', 'with', 'by', 'over']);
     const words = text
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, '')

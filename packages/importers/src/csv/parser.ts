@@ -1,7 +1,7 @@
 import type { ParsedCSVDocument, CSVParseOptions, ColumnType } from "../types.js";
 
 // Token types for the CSV state machine
-type TokenState = "field" | "quoted" | "escaped";
+type TokenState = "field" | "quoted";
 
 export class CSVParser {
   // Parse CSV string into structured document
@@ -130,11 +130,6 @@ export class CSVParser {
           }
           break;
 
-        case "escaped":
-          currentField += ch;
-          state = "quoted";
-          i++;
-          break;
       }
     }
 

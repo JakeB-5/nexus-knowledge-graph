@@ -9,10 +9,6 @@ function extract(text: string) {
   return new EntityExtractor().extract(text);
 }
 
-function extractTypes(text: string) {
-  return extract(text).map((e) => e.type);
-}
-
 // ---------------------------------------------------------------------------
 // Email detection
 // ---------------------------------------------------------------------------

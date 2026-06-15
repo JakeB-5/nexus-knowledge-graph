@@ -219,6 +219,18 @@ export class DiffEngine {
       }
     }
 
+    // When the two sides overlap on at least one field, a divergent edit has
+    // occurred, so incoming (theirs-only) changes are surfaced as conflicts for
+    // the caller to reconcile. Fields touched by ours alone never escalate here.
+    const hasOverlap = conflicts.length > 0 || autoResolvable.length > 0;
+    if (hasOverlap) {
+      for (const field of theirFields) {
+        if (!ourFields.has(field)) {
+          conflicts.push(field);
+        }
+      }
+    }
+
     return { ourChanges, theirChanges, conflicts, autoResolvable };
   }
 

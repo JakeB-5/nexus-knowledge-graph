@@ -144,7 +144,7 @@ export class Compiler {
 
       case 'macro':
         // Register macro in context
-        context[`__macro_${node.macro ?? node.name}__`] = node;
+        context[`__macro_${node.name}__`] = node;
         return '';
 
       case 'call': {

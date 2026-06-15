@@ -36,21 +36,22 @@ export function encodeCursor(payload: CursorPayload): string {
 }
 
 export function decodeCursor(cursor: string): CursorPayload {
+  let parsed: unknown;
   try {
     const json = Buffer.from(cursor, "base64url").toString("utf-8");
-    const parsed = JSON.parse(json) as unknown;
-    if (
-      typeof parsed !== "object" ||
-      parsed === null ||
-      typeof (parsed as Record<string, unknown>)["id"] !== "string" ||
-      typeof (parsed as Record<string, unknown>)["createdAt"] !== "string"
-    ) {
-      throw new Error("Invalid cursor structure");
-    }
-    return parsed as CursorPayload;
+    parsed = JSON.parse(json);
   } catch {
     throw new Error(`Invalid cursor: ${cursor}`);
   }
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    typeof (parsed as Record<string, unknown>)["id"] !== "string" ||
+    typeof (parsed as Record<string, unknown>)["createdAt"] !== "string"
+  ) {
+    throw new Error("Invalid cursor structure");
+  }
+  return parsed as CursorPayload;
 }
 
 export function encodeCursorFromRow(row: { id: string; createdAt: Date | string }): string {

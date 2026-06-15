@@ -1,6 +1,6 @@
 // MultiTierCache tests
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { MultiTierCache } from '../multi-tier.js';
 import { LRUCache } from '../lru.js';
 import { TtlCache } from '../ttl-cache.js';

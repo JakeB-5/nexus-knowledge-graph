@@ -1,5 +1,5 @@
 import DataLoader from "dataloader";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { nodes, edges, users } from "@nexus/db";
 

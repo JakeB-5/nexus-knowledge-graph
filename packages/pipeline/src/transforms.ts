@@ -17,7 +17,7 @@ export function flatMap<TIn, TOut>(fn: FlatMapFn<TIn, TOut>): FlatMapFn<TIn, TOu
   return fn;
 }
 
-export function reduce<T, TAcc>(fn: ReduceFn<T, TAcc>, initial: TAcc): ReduceFn<T, TAcc> {
+export function reduce<T, TAcc>(fn: ReduceFn<T, TAcc>, _initial: TAcc): ReduceFn<T, TAcc> {
   return fn;
 }
 

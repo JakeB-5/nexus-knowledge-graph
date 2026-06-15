@@ -24,7 +24,6 @@ export class FileProvider implements ConfigProvider {
   private readonly paths: string[];
   private readonly environment?: string;
   private readonly shouldWatch: boolean;
-  private watchCallback?: (changes: Record<string, unknown>) => void;
   private watchedFiles: string[] = [];
 
   constructor(options: FileProviderOptions) {
@@ -48,7 +47,6 @@ export class FileProvider implements ConfigProvider {
 
   watch(onChange: (changes: Record<string, unknown>) => void): void {
     if (!this.shouldWatch) return;
-    this.watchCallback = onChange;
 
     const allPaths = this.resolveAllPaths();
     for (const filePath of allPaths) {
@@ -68,7 +66,6 @@ export class FileProvider implements ConfigProvider {
       unwatchFile(filePath);
     }
     this.watchedFiles = [];
-    this.watchCallback = undefined;
   }
 
   private resolveAllPaths(): string[] {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { AuditPolicyEngine, createDefaultPolicy, createCompliancePolicy } from "../audit-policy.js";
 import { AuditAction } from "../types.js";
 import type { AuditEntry, AlertRule } from "../types.js";

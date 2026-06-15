@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { SyncProtocol } from "../sync.js";
 import { CRDTDocument } from "../document.js";
 import type { AnySyncMessage } from "../types.js";
@@ -9,27 +9,6 @@ function makeDocAndProtocol(nodeId: string, docId = "shared-doc") {
   const doc = new CRDTDocument(nodeId, docId);
   const proto = new SyncProtocol(nodeId);
   return { doc, proto };
-}
-
-/**
- * Deliver all messages from sender's outbox into receiver, then
- * deliver receiver's responses back to sender. Single round-trip.
- */
-function deliverOnce(
-  fromProto: SyncProtocol,
-  fromDoc: CRDTDocument,
-  toProto: SyncProtocol,
-  toDoc: CRDTDocument
-): void {
-  const msgs = fromProto.drainOutbox();
-  for (const msg of msgs) {
-    toProto.receive(toDoc, msg);
-  }
-  const responses = toProto.drainOutbox();
-  for (const msg of responses) {
-    fromProto.receive(fromDoc, msg);
-  }
-  fromProto.drainOutbox(); // drain any leftover ACKs
 }
 
 /**

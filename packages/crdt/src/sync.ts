@@ -150,8 +150,9 @@ export class SyncProtocol {
     // Merge the remote document state
     doc.mergeState(msg.state);
 
-    // Acknowledge
-    this.sendAck(msg.fromNode, msg.id, doc.version);
+    // Acknowledge with the SENDER's version that we received, so the sender
+    // can track how far the peer has caught up with the sender's own log.
+    this.sendAck(msg.fromNode, msg.id, msg.state.version);
   }
 
   // ── Delta-based sync ──────────────────────────────────────────────────────
@@ -197,7 +198,9 @@ export class SyncProtocol {
       }
     }
 
-    this.sendAck(msg.fromNode, msg.id, doc.version);
+    // Acknowledge with the SENDER's target version so the sender can advance
+    // its per-peer baseline for future delta computation.
+    this.sendAck(msg.fromNode, msg.id, msg.toVersion);
   }
 
   // ── Request messages ───────────────────────────────────────────────────────
@@ -396,13 +399,15 @@ export class SyncProtocol {
       bProtocol.receive(bDoc, msg);
     }
 
-    // B's responses back to A (ACKs + possibly a state sync of its own)
+    // B → A: send B's own state back so both documents converge, then drain
+    // any ACKs B queued from receiving A's state.
+    bProtocol.initiateStateSync(bDoc, aProtocol.nodeId);
     const bMessages = bProtocol.drainOutbox();
     for (const msg of bMessages) {
       aProtocol.receive(aDoc, msg);
     }
 
-    // A processes ACKs
+    // A processes B's messages (ACKs + B's state) and replies; deliver back to B.
     const aAcks = aProtocol.drainOutbox();
     for (const msg of aAcks) {
       bProtocol.receive(bDoc, msg);

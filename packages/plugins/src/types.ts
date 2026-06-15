@@ -78,7 +78,7 @@ export type AfterNodeCreateHook = (
 
 export type BeforeNodeUpdateHook = (
   ctx: HookContext<{ id: string; data: UpdateNode }>,
-) => Promise<UpdateNode | void> | UpdateNode | void;
+) => Promise<{ id: string; data: UpdateNode } | void> | { id: string; data: UpdateNode } | void;
 
 export type AfterNodeUpdateHook = (
   ctx: HookContext<Node>,

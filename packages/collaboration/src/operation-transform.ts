@@ -42,13 +42,15 @@ export class OperationTransform {
 
   // Apply an operation to the current document
   apply(op: OTOperation): OTResult {
+    // Capture pre-op document so invertOp can recover deleted text for undo
+    const docBefore = this.document;
     this.document = this.applyToString(this.document, op);
     this.revision++;
     const id = generateId();
     this.history.push({ op, revision: this.revision, id });
 
-    // Build and push undo entry
-    const inverseOp = this.invertOp(op, this.document);
+    // Build and push undo entry using the pre-op document state
+    const inverseOp = this.invertOp(op, docBefore);
     this.undoStack.push({ operationId: id, inverseOp, revision: this.revision });
     this.redoStack = []; // clear redo on new op
 
@@ -289,14 +291,15 @@ export class OperationTransform {
     return doc;
   }
 
-  // Compute the inverse of an operation (for undo)
-  private invertOp(op: OTOperation, docAfter: string): OTOperation {
+  // Compute the inverse of an operation (for undo).
+  // docBefore is the document state BEFORE the operation was applied.
+  private invertOp(op: OTOperation, docBefore: string): OTOperation {
     if (op.type === 'retain') return { type: 'retain', length: op.length };
     if (op.type === 'insert') {
+      // Undo an insert by deleting the same range
       return { type: 'delete', position: op.position, length: op.text.length };
     }
-    // For delete, we need the original text which is in docAfter reversed
-    // We store a retain with length 0 as a placeholder (actual undo requires pre-op state)
-    return { type: 'insert', position: op.position, text: docAfter.slice(op.position, op.position + op.length) };
+    // Undo a delete by re-inserting the original text extracted from the pre-op document
+    return { type: 'insert', position: op.position, text: docBefore.slice(op.position, op.position + op.length) };
   }
 }
